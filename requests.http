@@ -109,3 +109,14 @@ Content-Type: application/json
 
 ### 필터 - /lab 경로는 검사하지 않습니다
 POST http://localhost:8080/lab/session/invalidate
+
+### 인터셉터 - 관리자 API, 헤더 없으면 403
+GET http://localhost:8080/api/admin/members
+
+### 인터셉터 - 일반 회원이면 403
+GET http://localhost:8080/api/admin/members
+X-Member-Id: 3
+
+### 인터셉터 - 관리자면 200
+GET http://localhost:8080/api/admin/members
+X-Member-Id: 1
