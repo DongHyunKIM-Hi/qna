@@ -71,6 +71,17 @@ public class QuestionService {
         questionRepository.delete(question);
     }
 
+    // 세션에 쌓인 번호로 질문을 찾습니다. 번호 순서를 그대로 지킵니다.
+    @Transactional(readOnly = true)
+    public List<QuestionSummaryResponse> getQuestionsByIds(List<Long> ids) {
+        return ids.stream()
+                .map(questionRepository::findById)
+                .filter(java.util.Optional::isPresent)
+                .map(java.util.Optional::get)
+                .map(QuestionSummaryResponse::new)
+                .toList();
+    }
+
     private boolean canRead(Question question, Long memberId) {
         if (memberId == null) {
             return false;
