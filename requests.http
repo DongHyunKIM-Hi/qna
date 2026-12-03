@@ -97,3 +97,15 @@ GET http://localhost:8080/lab/session/info
 
 ### 세션 - 무효화
 POST http://localhost:8080/lab/session/invalidate
+
+### 필터 - 헤더 없이 쓰기 요청을 보내면 401 (전에는 400이었습니다)
+POST http://localhost:8080/api/questions
+Content-Type: application/json
+
+{
+  "title": "제목",
+  "content": "내용"
+}
+
+### 필터 - /lab 경로는 검사하지 않습니다
+POST http://localhost:8080/lab/session/invalidate
