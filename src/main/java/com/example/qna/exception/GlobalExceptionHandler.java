@@ -4,6 +4,7 @@ import com.example.qna.dto.ApiResponse;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingRequestHeaderException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -17,6 +18,19 @@ public class GlobalExceptionHandler {
     @ResponseStatus(HttpStatus.NOT_FOUND)
     public ApiResponse<Void> handleNotFound(NotFoundException e) {
         return ApiResponse.error("NOT_FOUND", e.getMessage());
+    }
+
+    @ExceptionHandler(ForbiddenException.class)
+    @ResponseStatus(HttpStatus.FORBIDDEN)
+    public ApiResponse<Void> handleForbidden(ForbiddenException e) {
+        return ApiResponse.error("FORBIDDEN", e.getMessage());
+    }
+
+    // 자기 번호를 적지 않으면 400입니다.
+    @ExceptionHandler(MissingRequestHeaderException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public ApiResponse<Void> handleMissingHeader(MissingRequestHeaderException e) {
+        return ApiResponse.error("MISSING_HEADER", "필수 헤더가 없습니다: " + e.getHeaderName());
     }
 
     // 요청 본문 검증(@Valid)에 실패하면 400입니다.

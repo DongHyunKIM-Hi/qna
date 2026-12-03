@@ -1,37 +1,69 @@
-### 질문 등록
-POST http://localhost:8080/api/questions
-Content-Type: application/json
-
-{
-  "title": "JPA에서 지연 로딩은 언제 쓰나요?",
-  "content": "즉시 로딩과 어떻게 다른지 알고 싶습니다."
-}
-
-### 질문 등록 - 제목을 비우면 400
-POST http://localhost:8080/api/questions
-Content-Type: application/json
-
-{
-  "title": "",
-  "content": "내용은 있습니다."
-}
-
-### 질문 목록
+### 질문 목록 - 비밀 질문은 제목이 가려집니다
 GET http://localhost:8080/api/questions
 
 ### 질문 상세
 GET http://localhost:8080/api/questions/1
 
-### 질문 상세 - 없는 번호면 404
-GET http://localhost:8080/api/questions/999
+### 비밀 질문 상세 - 헤더 없이 403
+GET http://localhost:8080/api/questions/2
 
-### 질문 수정 - 제목만 바꿉니다
-PATCH http://localhost:8080/api/questions/1
+### 비밀 질문 상세 - 남이면 403
+GET http://localhost:8080/api/questions/2
+X-Member-Id: 3
+
+### 비밀 질문 상세 - 작성자면 200
+GET http://localhost:8080/api/questions/2
+X-Member-Id: 2
+
+### 비밀 질문 상세 - 관리자면 200
+GET http://localhost:8080/api/questions/2
+X-Member-Id: 1
+
+### 질문 등록
+POST http://localhost:8080/api/questions
+X-Member-Id: 3
 Content-Type: application/json
 
 {
-  "title": "지연 로딩과 즉시 로딩은 어떻게 다른가요?"
+  "title": "Spring Data JPA에서 N+1은 왜 생기나요",
+  "content": "목록을 조회할 때 쿼리가 여러 번 나가는 이유를 알고 싶습니다.",
+  "secret": false
 }
 
-### 질문 삭제
+### 질문 등록 - 헤더가 없으면 400
+POST http://localhost:8080/api/questions
+Content-Type: application/json
+
+{
+  "title": "제목",
+  "content": "내용"
+}
+
+### 질문 수정 - 남의 글이면 403
+PATCH http://localhost:8080/api/questions/1
+X-Member-Id: 3
+Content-Type: application/json
+
+{
+  "title": "바꿔 봅니다"
+}
+
+### 질문 수정 - 작성자면 200
+PATCH http://localhost:8080/api/questions/1
+X-Member-Id: 2
+Content-Type: application/json
+
+{
+  "title": "제목을 고쳤습니다"
+}
+
+### 질문 삭제 - 남의 글이면 403
 DELETE http://localhost:8080/api/questions/1
+X-Member-Id: 3
+
+### 질문 삭제 - 관리자면 204
+DELETE http://localhost:8080/api/questions/1
+X-Member-Id: 1
+
+### 관리자 회원 목록 - 아직 아무나 호출할 수 있습니다
+GET http://localhost:8080/api/admin/members

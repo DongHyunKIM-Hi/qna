@@ -2,9 +2,12 @@ package com.example.qna.domain;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import java.time.LocalDateTime;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -25,12 +28,22 @@ public class Question {
     @Column(nullable = false, length = 2000)
     private String content;
 
+    // 비밀 질문은 작성자와 관리자만 볼 수 있습니다.
+    @Column(nullable = false)
+    private boolean secret;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "member_id", nullable = false)
+    private Member author;
+
     @Column(nullable = false)
     private LocalDateTime createdAt;
 
-    public Question(String title, String content) {
+    public Question(String title, String content, boolean secret, Member author) {
         this.title = title;
         this.content = content;
+        this.secret = secret;
+        this.author = author;
         this.createdAt = LocalDateTime.now();
     }
 
@@ -42,5 +55,9 @@ public class Question {
         if (content != null) {
             this.content = content;
         }
+    }
+
+    public boolean isWrittenBy(Member member) {
+        return this.author.getId().equals(member.getId());
     }
 }

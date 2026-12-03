@@ -1,11 +1,14 @@
 package com.example.qna.service;
 
+import com.example.qna.domain.Member;
 import com.example.qna.domain.Question;
 import com.example.qna.dto.QuestionCreateRequest;
 import com.example.qna.dto.QuestionResponse;
 import com.example.qna.dto.QuestionSummaryResponse;
 import com.example.qna.dto.QuestionUpdateRequest;
+import com.example.qna.exception.ForbiddenException;
 import com.example.qna.exception.NotFoundException;
+import com.example.qna.repository.MemberRepository;
 import com.example.qna.repository.QuestionRepository;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
@@ -17,10 +20,13 @@ import org.springframework.transaction.annotation.Transactional;
 public class QuestionService {
 
     private final QuestionRepository questionRepository;
+    private final MemberRepository memberRepository;
 
     @Transactional
-    public QuestionResponse create(QuestionCreateRequest request) {
-        Question question = new Question(request.getTitle(), request.getContent());
+    public QuestionResponse create(Long memberId, QuestionCreateRequest request) {
+        Member author = findMember(memberId);
+        Question question = new Question(
+                request.getTitle(), request.getContent(), request.isSecret(), author);
         questionRepository.save(question);
         return new QuestionResponse(question);
     }
@@ -33,26 +39,53 @@ public class QuestionService {
     }
 
     @Transactional(readOnly = true)
-    public QuestionResponse getQuestion(Long id) {
+    public QuestionResponse getQuestion(Long id, Long memberId) {
         Question question = findQuestion(id);
+        // 비밀 질문은 작성자와 관리자만 볼 수 있습니다.
+        if (question.isSecret() && !canRead(question, memberId)) {
+            throw new ForbiddenException("비밀 질문은 작성자와 관리자만 볼 수 있습니다");
+        }
         return new QuestionResponse(question);
     }
 
     @Transactional
-    public QuestionResponse update(Long id, QuestionUpdateRequest request) {
+    public QuestionResponse update(Long id, Long memberId, QuestionUpdateRequest request) {
         Question question = findQuestion(id);
+        Member member = findMember(memberId);
+        // 수정은 작성자만 할 수 있습니다. 관리자도 남의 글을 고치지 못합니다.
+        if (!question.isWrittenBy(member)) {
+            throw new ForbiddenException("질문은 작성자만 수정할 수 있습니다");
+        }
         question.update(request.getTitle(), request.getContent());
         return new QuestionResponse(question);
     }
 
     @Transactional
-    public void delete(Long id) {
+    public void delete(Long id, Long memberId) {
         Question question = findQuestion(id);
+        Member member = findMember(memberId);
+        // 삭제는 작성자와 관리자가 할 수 있습니다.
+        if (!question.isWrittenBy(member) && !member.isAdmin()) {
+            throw new ForbiddenException("질문은 작성자와 관리자만 삭제할 수 있습니다");
+        }
         questionRepository.delete(question);
+    }
+
+    private boolean canRead(Question question, Long memberId) {
+        if (memberId == null) {
+            return false;
+        }
+        Member member = findMember(memberId);
+        return question.isWrittenBy(member) || member.isAdmin();
     }
 
     private Question findQuestion(Long id) {
         return questionRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("질문을 찾을 수 없습니다: " + id));
+    }
+
+    private Member findMember(Long memberId) {
+        return memberRepository.findById(memberId)
+                .orElseThrow(() -> new NotFoundException("회원을 찾을 수 없습니다: " + memberId));
     }
 }
