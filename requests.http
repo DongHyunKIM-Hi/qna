@@ -1,0 +1,37 @@
+### 질문 등록
+POST http://localhost:8080/api/questions
+Content-Type: application/json
+
+{
+  "title": "JPA에서 지연 로딩은 언제 쓰나요?",
+  "content": "즉시 로딩과 어떻게 다른지 알고 싶습니다."
+}
+
+### 질문 등록 - 제목을 비우면 400
+POST http://localhost:8080/api/questions
+Content-Type: application/json
+
+{
+  "title": "",
+  "content": "내용은 있습니다."
+}
+
+### 질문 목록
+GET http://localhost:8080/api/questions
+
+### 질문 상세
+GET http://localhost:8080/api/questions/1
+
+### 질문 상세 - 없는 번호면 404
+GET http://localhost:8080/api/questions/999
+
+### 질문 수정 - 제목만 바꿉니다
+PATCH http://localhost:8080/api/questions/1
+Content-Type: application/json
+
+{
+  "title": "지연 로딩과 즉시 로딩은 어떻게 다른가요?"
+}
+
+### 질문 삭제
+DELETE http://localhost:8080/api/questions/1
