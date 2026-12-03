@@ -1,0 +1,80 @@
+# qna
+
+Q&A 서비스입니다. 질문을 올리고, 답변을 받고, 도움이 된 답변을 채택합니다.
+
+수업에서 빈 프로젝트부터 한 단계씩 만들어 가는 실습 저장소입니다.
+**실습 단계 하나가 커밋 하나이고 태그 하나입니다.**
+
+## 환경
+
+| 항목 | 값 |
+|---|---|
+| Spring Boot | 4.1.3 |
+| Java | 17 |
+| 빌드 | Gradle (wrapper 포함) |
+| 데이터베이스 | PostgreSQL |
+
+데이터베이스는 `qna`를 미리 만들어 둡니다.
+
+```sql
+CREATE DATABASE qna;
+```
+
+접속 정보는 `src/main/resources/application.yml`에 있습니다. 비밀번호가 다르면 그 줄을 고칩니다.
+
+```
+jdbc:postgresql://localhost:5432/qna  ·  postgres / postgres
+```
+
+## 실행
+
+```
+./gradlew bootRun
+```
+
+`ddl-auto: create`라서 켤 때마다 테이블이 새로 만들어지고 실습용 데이터가 다시 들어갑니다.
+
+요청 예시는 `requests.http`에 있습니다. IntelliJ에서 바로 보낼 수 있고, 같은 요청을 Postman으로 보내도 됩니다.
+
+## 단계별 태그
+
+| 태그 | 완성된 상태 |
+|---|---|
+| `L1-01-crud` | 질문 등록·조회·수정·삭제. 공통 응답 형식과 예외 처리기 |
+| `L1-02-self-report` | `X-Member-Id` 헤더로 요청자가 자기 번호를 밝힘. 작성자 규칙, 비밀 질문, 관리자 회원 목록 |
+| `L1-03-cookie` | 쿠키 속성을 실험하는 `/lab/cookies` API |
+
+## 놓친 단계에서 합류하기
+
+```
+git clone https://github.com/DongHyunKIM-Hi/qna.git qna-class
+cd qna-class
+git fetch --tags
+git switch -c my-L1-02 L1-02-self-report
+```
+
+마지막 줄의 태그를 합류하고 싶은 단계의 태그로 바꿉니다. 브랜치 이름에 태그 번호를 붙이면 중간에 다시 합류해도 이름이 겹치지 않습니다.
+
+## 실습 계정
+
+`L1-02-self-report`부터 들어 있는 데이터입니다. 헤더 `X-Member-Id`에 번호를 적습니다.
+
+| 번호 | 이메일 | 닉네임 | 역할 | 쓴 글 |
+|---|---|---|---|---|
+| 1 | `member1@example.com` | 관리자 | ADMIN | – |
+| 2 | `member2@example.com` | 열공회원 | USER | 질문 1(공개), 질문 2(비밀) |
+| 3 | `member3@example.com` | 새싹회원 | USER | 질문 3(공개) |
+
+## 권한 규칙
+
+로그인 방식이 바뀌어도 그대로 유지되는 요구사항입니다.
+
+| 기능 | 비로그인 | 로그인 | 작성자 본인 | 관리자 |
+|---|---|---|---|---|
+| 질문·답변 조회 | O | O | O | O |
+| 비밀 질문 상세 조회 | X | X | O | O |
+| 질문·답변 작성 | X | O | – | O |
+| 수정 | X | X | O | X |
+| 삭제 | X | X | O | O |
+| 답변 채택 | X | X | 질문 작성자만 | X |
+| 회원 목록 | X | X | – | O |
