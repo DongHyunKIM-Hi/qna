@@ -67,3 +67,24 @@ X-Member-Id: 1
 
 ### 관리자 회원 목록 - 아직 아무나 호출할 수 있습니다
 GET http://localhost:8080/api/admin/members
+
+### 쿠키 - 속성 없는 쿠키 발급
+GET http://localhost:8080/lab/cookies/simple
+
+### 쿠키 - HttpOnly
+GET http://localhost:8080/lab/cookies/http-only
+
+### 쿠키 - Secure
+GET http://localhost:8080/lab/cookies/secure
+
+### 쿠키 - SameSite=Strict
+GET http://localhost:8080/lab/cookies/same-site
+
+### 쿠키 - Max-Age=30
+GET http://localhost:8080/lab/cookies/max-age
+
+### 쿠키 - Path=/lab/cookies
+GET http://localhost:8080/lab/cookies/path
+
+### 쿠키 - 지금 요청에 실려 온 쿠키를 돌려줍니다
+GET http://localhost:8080/lab/cookies
