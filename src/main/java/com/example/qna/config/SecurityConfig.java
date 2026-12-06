@@ -1,5 +1,8 @@
 package com.example.qna.config;
 
+import com.example.qna.security.JsonAccessDeniedHandler;
+import com.example.qna.security.JsonAuthenticationEntryPoint;
+import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -14,7 +17,11 @@ import org.springframework.security.web.context.SecurityContextRepository;
 
 // 시큐리티를 어떻게 쓸지 정하는 자리입니다.
 @Configuration
+@RequiredArgsConstructor
 public class SecurityConfig {
+
+    private final JsonAuthenticationEntryPoint authenticationEntryPoint;
+    private final JsonAccessDeniedHandler accessDeniedHandler;
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
@@ -28,8 +35,14 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/questions", "/api/questions/**").permitAll()
                         // 실험용 경로는 열어 둡니다.
                         .requestMatchers("/lab/**").permitAll()
+                        // 관리자 API는 역할까지 봅니다. 인터셉터가 하던 일입니다.
+                        .requestMatchers("/api/admin/**").hasRole("ADMIN")
                         // 나머지는 로그인해야 합니다.
-                        .anyRequest().authenticated());
+                        .anyRequest().authenticated())
+                // 막혔을 때 무엇을 돌려줄지 정합니다. 안 주면 둘 다 403이 됩니다.
+                .exceptionHandling(handling -> handling
+                        .authenticationEntryPoint(authenticationEntryPoint)
+                        .accessDeniedHandler(accessDeniedHandler));
         return http.build();
     }
 
