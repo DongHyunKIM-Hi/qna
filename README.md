@@ -47,6 +47,9 @@ jdbc:postgresql://localhost:5432/qna  ·  postgres / postgres
 | `L2-02-filter` | 요청 로그 필터와 헤더 검사 필터 (평범한 `Filter`) |
 | `L2-03-once-per-request` | 두 필터를 `OncePerRequestFilter`로 교체 |
 | `L2-04-interceptor` | `@AdminOnly`와 관리자 검사 인터셉터 |
+| `L3-01-signup` | 회원에 비밀번호 추가, 가입 API |
+| `L3-02-login` | 로그인·로그아웃. 세션에 로그인한 회원 번호를 담음 |
+| `L3-03-session-auth` | 신원을 헤더가 아니라 세션에서. `X-Member-Id` 제거 |
 
 ## 놓친 단계에서 합류하기
 

@@ -1,10 +1,13 @@
 package com.example.qna.interceptor;
 
 import com.example.qna.domain.Member;
+import com.example.qna.config.SessionConst;
 import com.example.qna.exception.ForbiddenException;
+import com.example.qna.exception.UnauthenticatedException;
 import com.example.qna.repository.MemberRepository;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.jspecify.annotations.Nullable;
@@ -15,6 +18,7 @@ import org.springframework.web.servlet.ModelAndView;
 
 // @AdminOnly가 붙은 핸들러만 골라 관리자인지 검사하는 인터셉터입니다.
 // 인터셉터는 안내데스크 뒤에 있어 어느 담당자에게 갈 요청인지 알고 있습니다.
+// 로그인하지 않았으면 401, 로그인했지만 관리자가 아니면 403입니다.
 @Slf4j
 @Component
 @RequiredArgsConstructor
@@ -40,12 +44,13 @@ public class AdminCheckInterceptor implements HandlerInterceptor {
             return true;
         }
 
-        // 여기서도 X-Member-Id 자기 신고를 믿습니다. 위조 헤더는 여전히 막지 못합니다.
-        String headerValue = request.getHeader("X-Member-Id");
-        if (headerValue == null) {
-            throw new ForbiddenException("관리자만 접근할 수 있습니다");
+        // 헤더가 아니라 세션을 봅니다. 요청하는 쪽이 고칠 수 없습니다.
+        HttpSession session = request.getSession(false);
+        Long memberId = session == null ? null : (Long) session.getAttribute(SessionConst.LOGIN_MEMBER_ID);
+        if (memberId == null) {
+            throw new UnauthenticatedException("로그인이 필요합니다");
         }
-        boolean admin = memberRepository.findById(Long.parseLong(headerValue))
+        boolean admin = memberRepository.findById(memberId)
                 .map(Member::isAdmin)
                 .orElse(false);
         if (!admin) {

@@ -1,5 +1,6 @@
 package com.example.qna.controller;
 
+import com.example.qna.annotation.LoginMemberId;
 import com.example.qna.dto.ApiResponse;
 import com.example.qna.dto.QuestionCreateRequest;
 import com.example.qna.dto.QuestionResponse;
@@ -19,13 +20,12 @@ import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
-// 요청한 사람이 X-Member-Id 헤더에 자기 번호를 적어 스스로 밝힙니다.
-// 서버는 그 번호를 확인할 방법이 없고, 적힌 대로 믿습니다.
+// 회원 번호는 세션에서 옵니다. 요청에 적어 보낼 자리가 없습니다.
+// 컨트롤러는 세션도 헤더도 모르고, @LoginMemberId가 채워 준 번호만 받습니다.
 @RestController
 @RequestMapping("/api/questions")
 @RequiredArgsConstructor
@@ -55,7 +55,7 @@ public class QuestionController {
     @GetMapping("/{id}")
     public ApiResponse<QuestionResponse> getQuestion(
             @PathVariable Long id,
-            @RequestHeader(value = "X-Member-Id", required = false) Long memberId,
+            @LoginMemberId Long memberId,
             HttpServletRequest request) {
         QuestionResponse response = questionService.getQuestion(id, memberId);
         rememberRecent(request, id);
@@ -84,7 +84,7 @@ public class QuestionController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public ApiResponse<QuestionResponse> createQuestion(
-            @RequestHeader("X-Member-Id") Long memberId,
+            @LoginMemberId Long memberId,
             @Valid @RequestBody QuestionCreateRequest request) {
         return ApiResponse.ok(questionService.create(memberId, request));
     }
@@ -92,7 +92,7 @@ public class QuestionController {
     @PatchMapping("/{id}")
     public ApiResponse<QuestionResponse> updateQuestion(
             @PathVariable Long id,
-            @RequestHeader("X-Member-Id") Long memberId,
+            @LoginMemberId Long memberId,
             @RequestBody QuestionUpdateRequest request) {
         return ApiResponse.ok(questionService.update(id, memberId, request));
     }
@@ -101,7 +101,7 @@ public class QuestionController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteQuestion(
             @PathVariable Long id,
-            @RequestHeader("X-Member-Id") Long memberId) {
+            @LoginMemberId Long memberId) {
         questionService.delete(id, memberId);
     }
 }

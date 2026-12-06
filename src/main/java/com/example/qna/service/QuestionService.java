@@ -8,6 +8,7 @@ import com.example.qna.dto.QuestionSummaryResponse;
 import com.example.qna.dto.QuestionUpdateRequest;
 import com.example.qna.exception.ForbiddenException;
 import com.example.qna.exception.NotFoundException;
+import com.example.qna.exception.UnauthenticatedException;
 import com.example.qna.repository.MemberRepository;
 import com.example.qna.repository.QuestionRepository;
 import java.util.List;
@@ -42,8 +43,14 @@ public class QuestionService {
     public QuestionResponse getQuestion(Long id, Long memberId) {
         Question question = findQuestion(id);
         // 비밀 질문은 작성자와 관리자만 볼 수 있습니다.
-        if (question.isSecret() && !canRead(question, memberId)) {
-            throw new ForbiddenException("비밀 질문은 작성자와 관리자만 볼 수 있습니다");
+        // 로그인하지 않았으면 401, 로그인했지만 남의 글이면 403입니다.
+        if (question.isSecret()) {
+            if (memberId == null) {
+                throw new UnauthenticatedException("로그인이 필요합니다");
+            }
+            if (!canRead(question, memberId)) {
+                throw new ForbiddenException("비밀 질문은 작성자와 관리자만 볼 수 있습니다");
+            }
         }
         return new QuestionResponse(question);
     }
@@ -83,9 +90,6 @@ public class QuestionService {
     }
 
     private boolean canRead(Question question, Long memberId) {
-        if (memberId == null) {
-            return false;
-        }
         Member member = findMember(memberId);
         return question.isWrittenBy(member) || member.isAdmin();
     }

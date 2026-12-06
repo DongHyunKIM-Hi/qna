@@ -1,6 +1,6 @@
 package com.example.qna.config;
 
-import com.example.qna.filter.IdentityHeaderFilter;
+import com.example.qna.filter.SessionAuthFilter;
 import com.example.qna.filter.RequestLogFilter;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
@@ -21,9 +21,9 @@ public class FilterConfig {
     }
 
     @Bean
-    public FilterRegistrationBean<IdentityHeaderFilter> identityHeaderFilter() {
-        FilterRegistrationBean<IdentityHeaderFilter> registration =
-                new FilterRegistrationBean<>(new IdentityHeaderFilter());
+    public FilterRegistrationBean<SessionAuthFilter> sessionAuthFilter() {
+        FilterRegistrationBean<SessionAuthFilter> registration =
+                new FilterRegistrationBean<>(new SessionAuthFilter());
         registration.setOrder(2);
         registration.addUrlPatterns("/api/*"); // /lab 실험 경로는 검사하지 않습니다.
         return registration;
