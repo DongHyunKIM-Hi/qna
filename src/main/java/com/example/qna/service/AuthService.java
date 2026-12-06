@@ -9,6 +9,7 @@ import com.example.qna.exception.DuplicateEmailException;
 import com.example.qna.exception.UnauthenticatedException;
 import com.example.qna.repository.MemberRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -17,15 +18,17 @@ import org.springframework.transaction.annotation.Transactional;
 public class AuthService {
 
     private final MemberRepository memberRepository;
+    private final PasswordEncoder passwordEncoder;
 
     @Transactional
     public MemberResponse signup(SignupRequest request) {
         if (memberRepository.existsByEmail(request.getEmail())) {
             throw new DuplicateEmailException("이미 가입된 이메일입니다: " + request.getEmail());
         }
-        // 비밀번호를 받은 그대로 저장합니다. 지금은 일부러 이렇게 둡니다.
+        // 받은 비밀번호를 그대로 저장하지 않습니다.
         Member member = new Member(
-                request.getEmail(), request.getNickname(), request.getPassword(), Role.USER);
+                request.getEmail(), request.getNickname(),
+                passwordEncoder.encode(request.getPassword()), Role.USER);
         memberRepository.save(member);
         return new MemberResponse(member);
     }
@@ -36,7 +39,7 @@ public class AuthService {
     public Member login(LoginRequest request) {
         Member member = memberRepository.findByEmail(request.getEmail())
                 .orElseThrow(() -> new UnauthenticatedException("이메일 또는 비밀번호가 맞지 않습니다"));
-        if (!member.matches(request.getPassword())) {
+        if (!member.matches(request.getPassword(), passwordEncoder)) {
             // 없는 이메일일 때와 같은 메시지입니다. 어느 쪽이 틀렸는지 알려 주지 않습니다.
             throw new UnauthenticatedException("이메일 또는 비밀번호가 맞지 않습니다");
         }

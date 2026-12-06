@@ -7,11 +7,13 @@ import com.example.qna.repository.MemberRepository;
 import com.example.qna.repository.QuestionRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
 // ddl-auto: create로 매번 비워지는 테이블에 실습용 데이터를 넣습니다.
 // 번호가 교안 예시와 같아야 하므로 넣는 순서를 바꾸지 않습니다.
 @Component
+@Order(1)
 @RequiredArgsConstructor
 public class DataInitializer implements CommandLineRunner {
 

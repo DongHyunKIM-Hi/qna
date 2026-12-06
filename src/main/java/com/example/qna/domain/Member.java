@@ -10,6 +10,7 @@ import jakarta.persistence.Id;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 @Entity
 @Getter
@@ -26,7 +27,7 @@ public class Member {
     @Column(nullable = false)
     private String nickname;
 
-    // 아직 평문입니다. 이 선택이 왜 위험한지는 이 페이지 끝에서 직접 봅니다.
+    // 되돌릴 수 없는 형태로 바꿔 보관합니다.
     @Column(nullable = false)
     private String password;
 
@@ -41,8 +42,12 @@ public class Member {
         this.role = role;
     }
 
-    public boolean matches(String rawPassword) {
-        return this.password.equals(rawPassword);
+    public boolean matches(String rawPassword, PasswordEncoder encoder) {
+        return encoder.matches(rawPassword, this.password);
+    }
+
+    public void changePassword(String encodedPassword) {
+        this.password = encodedPassword;
     }
 
     public boolean isAdmin() {
