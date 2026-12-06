@@ -7,6 +7,7 @@ import com.example.qna.repository.MemberRepository;
 import com.example.qna.repository.QuestionRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
 // ddl-auto: create로 매번 비워지는 테이블에 실습용 데이터를 넣습니다.
@@ -17,13 +18,18 @@ public class DataInitializer implements CommandLineRunner {
 
     private final MemberRepository memberRepository;
     private final QuestionRepository questionRepository;
+    private final PasswordEncoder passwordEncoder;
 
     @Override
     public void run(String... args) {
         // 회원 1 = 관리자, 회원 2·3 = 일반 회원
-        memberRepository.save(new Member("member1@example.com", "관리자", "admin1234", Role.ADMIN));
-        Member member2 = memberRepository.save(new Member("member2@example.com", "열공회원", "pass1234", Role.USER));
-        Member member3 = memberRepository.save(new Member("member3@example.com", "새싹회원", "pass1234", Role.USER));
+        // 비밀번호는 가입할 때와 같은 방식으로 바꿔서 넣습니다.
+        memberRepository.save(new Member("member1@example.com", "관리자",
+                passwordEncoder.encode("admin1234"), Role.ADMIN));
+        Member member2 = memberRepository.save(new Member("member2@example.com", "열공회원",
+                passwordEncoder.encode("pass1234"), Role.USER));
+        Member member3 = memberRepository.save(new Member("member3@example.com", "새싹회원",
+                passwordEncoder.encode("pass1234"), Role.USER));
 
         // 질문 1: 회원 2의 공개 질문
         questionRepository.save(new Question(
