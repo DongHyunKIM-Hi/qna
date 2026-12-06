@@ -1,19 +1,20 @@
 package com.example.qna.resolver;
 
 import com.example.qna.annotation.LoginMemberId;
-import com.example.qna.config.SessionConst;
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpSession;
+import com.example.qna.security.MemberUserDetails;
 import org.jspecify.annotations.Nullable;
 import org.springframework.core.MethodParameter;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 import org.springframework.web.bind.support.WebDataBinderFactory;
 import org.springframework.web.context.request.NativeWebRequest;
 import org.springframework.web.method.support.HandlerMethodArgumentResolver;
 import org.springframework.web.method.support.ModelAndViewContainer;
 
-// @LoginMemberId가 붙은 파라미터를 세션 값으로 채웁니다.
-// 컨트롤러는 세션도 헤더도 모르고, 회원 번호만 받습니다.
+// @LoginMemberId가 붙은 파라미터를 채웁니다.
+// 세션을 직접 뒤지지 않고 시큐리티가 꺼내 둔 것을 봅니다.
+// 컨트롤러는 이 변화를 모릅니다.
 @Component
 public class LoginMemberIdArgumentResolver implements HandlerMethodArgumentResolver {
 
@@ -27,11 +28,10 @@ public class LoginMemberIdArgumentResolver implements HandlerMethodArgumentResol
     public @Nullable Object resolveArgument(MethodParameter parameter,
             @Nullable ModelAndViewContainer mavContainer, NativeWebRequest webRequest,
             @Nullable WebDataBinderFactory binderFactory) {
-        HttpServletRequest request = webRequest.getNativeRequest(HttpServletRequest.class);
-        if (request == null) {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication == null || !(authentication.getPrincipal() instanceof MemberUserDetails principal)) {
             return null;
         }
-        HttpSession session = request.getSession(false);
-        return session == null ? null : session.getAttribute(SessionConst.LOGIN_MEMBER_ID);
+        return principal.getMemberId();
     }
 }

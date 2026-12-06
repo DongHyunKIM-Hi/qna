@@ -2,13 +2,17 @@ package com.example.qna.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.crypto.factory.PasswordEncoderFactories;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
+import org.springframework.security.web.context.SecurityContextRepository;
 
 // 시큐리티를 어떻게 쓸지 정하는 자리입니다.
-// 아직은 "아무것도 막지 말라"고만 적습니다. 막는 일은 우리 필터가 하고 있습니다.
 @Configuration
 public class SecurityConfig {
 
@@ -17,7 +21,15 @@ public class SecurityConfig {
         http
                 // 브라우저 폼이 아니라 JSON API라 지금은 끕니다. 이 선택은 뒤에서 다시 봅니다.
                 .csrf(csrf -> csrf.disable())
-                .authorizeHttpRequests(auth -> auth.anyRequest().permitAll());
+                .authorizeHttpRequests(auth -> auth
+                        // 로그인·가입은 아직 신원이 없는 상태에서 부르는 요청입니다.
+                        .requestMatchers("/api/auth/**").permitAll()
+                        // 조회는 로그인하지 않아도 됩니다.
+                        .requestMatchers(HttpMethod.GET, "/api/questions", "/api/questions/**").permitAll()
+                        // 실험용 경로는 열어 둡니다.
+                        .requestMatchers("/lab/**").permitAll()
+                        // 나머지는 로그인해야 합니다.
+                        .anyRequest().authenticated());
         return http.build();
     }
 
@@ -26,5 +38,17 @@ public class SecurityConfig {
     @Bean
     public PasswordEncoder passwordEncoder() {
         return PasswordEncoderFactories.createDelegatingPasswordEncoder();
+    }
+
+    // 로그인할 때 "이 이메일과 비밀번호가 맞는가"를 물어볼 상대입니다.
+    @Bean
+    public AuthenticationManager authenticationManager(AuthenticationConfiguration configuration) throws Exception {
+        return configuration.getAuthenticationManager();
+    }
+
+    // 확인한 결과를 세션에 넣고 꺼내는 쪽입니다.
+    @Bean
+    public SecurityContextRepository securityContextRepository() {
+        return new HttpSessionSecurityContextRepository();
     }
 }
