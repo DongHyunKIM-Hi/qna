@@ -50,6 +50,11 @@ jdbc:postgresql://localhost:5432/qna  ·  postgres / postgres
 | `L3-01-signup` | 회원에 비밀번호 추가, 가입 API |
 | `L3-02-login` | 로그인·로그아웃. 세션에 로그인한 회원 번호를 담음 |
 | `L3-03-session-auth` | 신원을 헤더가 아니라 세션에서. `X-Member-Id` 제거 |
+| `L4-01-security-on` | 스프링 시큐리티 의존성 추가. 설정 없음 — 전 경로 401 |
+| `L4-02-security-config` | 최소 설정으로 기존 동작 복구 |
+| `L4-03-bcrypt` | 비밀번호를 BCrypt로. 평문 데이터 옮기기 |
+| `L4-04-authentication` | 로그인을 `AuthenticationManager`에게. 손으로 만든 필터 제거 |
+| `L4-05-authorize` | 경로별 인가와 401·403 응답. 인터셉터 제거 |
 
 ## 놓친 단계에서 합류하기
 
