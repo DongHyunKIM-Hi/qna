@@ -26,6 +26,13 @@ public class GlobalExceptionHandler {
         return ApiResponse.error("FORBIDDEN", e.getMessage());
     }
 
+    // 이미 가입된 이메일이면 409입니다.
+    @ExceptionHandler(DuplicateEmailException.class)
+    @ResponseStatus(HttpStatus.CONFLICT)
+    public ApiResponse<Void> handleDuplicateEmail(DuplicateEmailException e) {
+        return ApiResponse.error("DUPLICATE_EMAIL", e.getMessage());
+    }
+
     // 자기 번호를 적지 않으면 400입니다.
     @ExceptionHandler(MissingRequestHeaderException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
