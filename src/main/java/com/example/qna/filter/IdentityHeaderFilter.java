@@ -16,6 +16,13 @@ public class IdentityHeaderFilter extends OncePerRequestFilter {
 
     private static final Set<String> WRITE_METHODS = Set.of("POST", "PATCH", "DELETE");
 
+    // 로그인과 가입은 아직 신원이 없는 상태에서 부르는 요청입니다.
+    // 여기까지 막으면 아무도 로그인할 수 없습니다.
+    @Override
+    protected boolean shouldNotFilter(HttpServletRequest request) {
+        return request.getRequestURI().startsWith("/api/auth/");
+    }
+
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
             throws IOException, ServletException {

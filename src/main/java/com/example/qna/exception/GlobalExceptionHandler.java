@@ -26,6 +26,13 @@ public class GlobalExceptionHandler {
         return ApiResponse.error("FORBIDDEN", e.getMessage());
     }
 
+    // 로그인하지 않았거나 로그인에 실패하면 401입니다.
+    @ExceptionHandler(UnauthenticatedException.class)
+    @ResponseStatus(HttpStatus.UNAUTHORIZED)
+    public ApiResponse<Void> handleUnauthenticated(UnauthenticatedException e) {
+        return ApiResponse.error("UNAUTHENTICATED", e.getMessage());
+    }
+
     // 이미 가입된 이메일이면 409입니다.
     @ExceptionHandler(DuplicateEmailException.class)
     @ResponseStatus(HttpStatus.CONFLICT)
