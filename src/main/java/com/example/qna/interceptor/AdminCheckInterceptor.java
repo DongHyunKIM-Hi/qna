@@ -1,16 +1,14 @@
 package com.example.qna.interceptor;
 
-import com.example.qna.domain.Member;
-import com.example.qna.config.SessionConst;
 import com.example.qna.exception.ForbiddenException;
 import com.example.qna.exception.UnauthenticatedException;
-import com.example.qna.repository.MemberRepository;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import jakarta.servlet.http.HttpSession;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.jspecify.annotations.Nullable;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 import org.springframework.web.method.HandlerMethod;
 import org.springframework.web.servlet.HandlerInterceptor;
@@ -21,10 +19,7 @@ import org.springframework.web.servlet.ModelAndView;
 // 로그인하지 않았으면 401, 로그인했지만 관리자가 아니면 403입니다.
 @Slf4j
 @Component
-@RequiredArgsConstructor
 public class AdminCheckInterceptor implements HandlerInterceptor {
-
-    private final MemberRepository memberRepository;
 
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) {
@@ -44,15 +39,16 @@ public class AdminCheckInterceptor implements HandlerInterceptor {
             return true;
         }
 
-        // 헤더가 아니라 세션을 봅니다. 요청하는 쪽이 고칠 수 없습니다.
-        HttpSession session = request.getSession(false);
-        Long memberId = session == null ? null : (Long) session.getAttribute(SessionConst.LOGIN_MEMBER_ID);
-        if (memberId == null) {
+        // 세션을 직접 뒤지지 않고 시큐리티가 꺼내 둔 것을 봅니다.
+        // 역할도 이미 거기에 들어 있어서 데이터베이스를 다시 보지 않습니다.
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication == null || !authentication.isAuthenticated()
+                || "anonymousUser".equals(authentication.getPrincipal())) {
             throw new UnauthenticatedException("로그인이 필요합니다");
         }
-        boolean admin = memberRepository.findById(memberId)
-                .map(Member::isAdmin)
-                .orElse(false);
+        boolean admin = authentication.getAuthorities().stream()
+                .map(GrantedAuthority::getAuthority)
+                .anyMatch("ROLE_ADMIN"::equals);
         if (!admin) {
             // 인터셉터에서 던진 예외는 필터와 달리 @RestControllerAdvice가 잡아 줍니다.
             throw new ForbiddenException("관리자만 접근할 수 있습니다");
