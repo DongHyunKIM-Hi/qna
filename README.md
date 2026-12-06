@@ -43,6 +43,10 @@ jdbc:postgresql://localhost:5432/qna  ·  postgres / postgres
 | `L1-01-crud` | 질문 등록·조회·수정·삭제. 공통 응답 형식과 예외 처리기 |
 | `L1-02-self-report` | `X-Member-Id` 헤더로 요청자가 자기 번호를 밝힘. 작성자 규칙, 비밀 질문, 관리자 회원 목록 |
 | `L1-03-cookie` | 쿠키 속성을 실험하는 `/lab/cookies` API |
+| `L2-01-session` | 최근 본 질문을 세션에 담는 기능과 세션 실험 API |
+| `L2-02-filter` | 요청 로그 필터와 헤더 검사 필터 (평범한 `Filter`) |
+| `L2-03-once-per-request` | 두 필터를 `OncePerRequestFilter`로 교체 |
+| `L2-04-interceptor` | `@AdminOnly`와 관리자 검사 인터셉터 |
 
 ## 놓친 단계에서 합류하기
 
