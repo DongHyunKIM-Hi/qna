@@ -26,8 +26,8 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
-                // 브라우저 폼이 아니라 JSON API라 지금은 끕니다. 이 선택은 뒤에서 다시 봅니다.
-                .csrf(csrf -> csrf.disable())
+                // csrf.disable() 을 지웠습니다. 이제 CSRF 보호가 켜집니다.
+                // 상태를 바꾸는 요청(POST·PATCH·DELETE)에는 토큰이 있어야 합니다.
                 .authorizeHttpRequests(auth -> auth
                         // 로그인·가입은 아직 신원이 없는 상태에서 부르는 요청입니다.
                         .requestMatchers("/api/auth/**").permitAll()
