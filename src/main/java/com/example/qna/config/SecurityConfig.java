@@ -2,11 +2,13 @@ package com.example.qna.config;
 
 import com.example.qna.security.JsonAccessDeniedHandler;
 import com.example.qna.security.JsonAuthenticationEntryPoint;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.crypto.factory.PasswordEncoderFactories;
@@ -14,6 +16,9 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.security.web.context.SecurityContextRepository;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.CorsConfigurationSource;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 // 시큐리티를 어떻게 쓸지 정하는 자리입니다.
 @Configuration
@@ -26,6 +31,9 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
+                // 다른 출처(프론트엔드)에서 부르는 것을 허용합니다. 규칙은 아래 빈에 적습니다.
+                // 이 줄이 있어야 preflight(OPTIONS)가 인증 검사 전에 통과합니다.
+                .cors(Customizer.withDefaults())
                 // CSRF 보호를 켜 두되, 토큰을 쿠키로 내려 줘서 JSON 클라이언트가 읽을 수 있게 합니다.
                 // spa() 는 저장소(쿠키)와 처리기를 짝이 맞게 한 번에 바꿔 줍니다.
                 .csrf(csrf -> csrf
@@ -67,5 +75,21 @@ public class SecurityConfig {
     @Bean
     public SecurityContextRepository securityContextRepository() {
         return new HttpSessionSecurityContextRepository();
+    }
+
+    // 어느 출처에서, 어떤 방법으로, 쿠키를 싣고 부르는 것을 허용할지 적습니다.
+    @Bean
+    public CorsConfigurationSource corsConfigurationSource() {
+        CorsConfiguration config = new CorsConfiguration();
+        // 허용할 출처를 하나하나 적습니다. 아래 setAllowCredentials(true) 때문에 "*" 는 쓸 수 없습니다.
+        config.setAllowedOrigins(List.of("http://localhost:5173"));
+        config.setAllowedMethods(List.of("GET", "POST", "PATCH", "DELETE", "OPTIONS"));
+        config.setAllowedHeaders(List.of("Content-Type", "X-XSRF-TOKEN"));
+        // 쿠키(세션·XSRF-TOKEN)를 주고받아야 하므로 켭니다.
+        config.setAllowCredentials(true);
+
+        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+        source.registerCorsConfiguration("/**", config);
+        return source;
     }
 }
