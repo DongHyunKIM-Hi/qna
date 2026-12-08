@@ -55,6 +55,11 @@ jdbc:postgresql://localhost:5432/qna  ·  postgres / postgres
 | `L4-03-bcrypt` | 비밀번호를 BCrypt로. 평문 데이터 옮기기 |
 | `L4-04-authentication` | 로그인을 `AuthenticationManager`에게. 손으로 만든 필터 제거 |
 | `L4-05-authorize` | 경로별 인가와 401·403 응답. 인터셉터 제거 |
+| `L5-01-csrf-on` | `csrf.disable()` 제거로 CSRF 보호를 켬 — 토큰 없는 쓰기·로그인이 403 |
+| `L5-02-csrf-token` | `csrf.spa()`로 토큰을 쿠키로 내려 주고받음. 로그인·가입만 예외 |
+| `L5-03-cors` | `CorsConfigurationSource`로 허용 출처를 정함. preflight 200/403 |
+| `L5-04-session-fixation` | 로그인 때 `changeSessionId`로 세션 번호표를 새로 발급 |
+| `L5-05-concurrent-session` | 한 계정 한 자리. `equals`/`hashCode`와 동시 세션 제어 |
 
 ## 놓친 단계에서 합류하기
 
