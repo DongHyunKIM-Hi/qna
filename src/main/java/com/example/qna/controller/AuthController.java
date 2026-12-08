@@ -20,6 +20,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.AuthenticationException;
+import org.springframework.security.web.authentication.session.SessionAuthenticationStrategy;
 import org.springframework.security.web.context.SecurityContextRepository;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -36,6 +37,7 @@ public class AuthController {
     private final AuthService authService;
     private final AuthenticationManager authenticationManager;
     private final SecurityContextRepository securityContextRepository;
+    private final SessionAuthenticationStrategy sessionAuthenticationStrategy;
 
     @PostMapping("/signup")
     @ResponseStatus(HttpStatus.CREATED)
@@ -57,6 +59,10 @@ public class AuthController {
             // 없는 이메일이든 틀린 비밀번호든 같은 메시지입니다.
             throw new UnauthenticatedException("이메일 또는 비밀번호가 맞지 않습니다");
         }
+
+        // 세션 번호표를 새로 발급합니다. 로그인 전에 쓰던 번호표는 여기서 버려집니다.
+        // 세션에 무언가를 저장하기 전에 불러야, 새 번호표 쪽에 신원이 담깁니다.
+        sessionAuthenticationStrategy.onAuthentication(authentication, httpRequest, httpResponse);
 
         // 확인한 결과를 이번 요청에 담고,
         SecurityContext context = SecurityContextHolder.createEmptyContext();
