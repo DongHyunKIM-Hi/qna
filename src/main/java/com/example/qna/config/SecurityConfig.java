@@ -26,8 +26,12 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
-                // csrf.disable() 을 지웠습니다. 이제 CSRF 보호가 켜집니다.
-                // 상태를 바꾸는 요청(POST·PATCH·DELETE)에는 토큰이 있어야 합니다.
+                // CSRF 보호를 켜 두되, 토큰을 쿠키로 내려 줘서 JSON 클라이언트가 읽을 수 있게 합니다.
+                // spa() 는 저장소(쿠키)와 처리기를 짝이 맞게 한 번에 바꿔 줍니다.
+                .csrf(csrf -> csrf
+                        .spa()
+                        // 로그인·가입은 신원이 없는 상태에서 부르는 요청이라 토큰을 받을 자리가 없습니다.
+                        .ignoringRequestMatchers("/api/auth/login", "/api/auth/signup"))
                 .authorizeHttpRequests(auth -> auth
                         // 로그인·가입은 아직 신원이 없는 상태에서 부르는 요청입니다.
                         .requestMatchers("/api/auth/**").permitAll()
