@@ -2,6 +2,7 @@ package com.example.qna.config;
 
 import com.example.qna.security.JsonAccessDeniedHandler;
 import com.example.qna.security.JsonAuthenticationEntryPoint;
+import com.example.qna.security.JsonSessionExpiredStrategy;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
@@ -14,10 +15,16 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.crypto.factory.PasswordEncoderFactories;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.core.session.SessionRegistry;
+import org.springframework.security.core.session.SessionRegistryImpl;
 import org.springframework.security.web.authentication.session.ChangeSessionIdAuthenticationStrategy;
+import org.springframework.security.web.authentication.session.CompositeSessionAuthenticationStrategy;
+import org.springframework.security.web.authentication.session.ConcurrentSessionControlAuthenticationStrategy;
+import org.springframework.security.web.authentication.session.RegisterSessionAuthenticationStrategy;
 import org.springframework.security.web.authentication.session.SessionAuthenticationStrategy;
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.security.web.context.SecurityContextRepository;
+import org.springframework.security.web.session.HttpSessionEventPublisher;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
@@ -29,6 +36,7 @@ public class SecurityConfig {
 
     private final JsonAuthenticationEntryPoint authenticationEntryPoint;
     private final JsonAccessDeniedHandler accessDeniedHandler;
+    private final JsonSessionExpiredStrategy sessionExpiredStrategy;
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
@@ -53,6 +61,16 @@ public class SecurityConfig {
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
                         // 나머지는 로그인해야 합니다.
                         .anyRequest().authenticated())
+                // 한 계정이 동시에 가질 수 있는 세션 수를 제한합니다.
+                // 이 설정이 밀려난 세션을 가로채는 ConcurrentSessionFilter 를 체인에 넣고,
+                // 아래 sessionRegistry 를 그 필터와 우리 로그인 코드가 함께 보게 합니다.
+                .sessionManagement(session -> session
+                        .maximumSessions(1)
+                        // false = 새 로그인을 받고 기존 세션을 밀어냅니다. true 면 새 로그인을 막습니다.
+                        .maxSessionsPreventsLogin(false)
+                        // 밀려난 세션이 다음 요청을 보냈을 때 돌려줄 응답입니다. 안 주면 평문 안내가 나갑니다.
+                        .expiredSessionStrategy(sessionExpiredStrategy)
+                        .sessionRegistry(sessionRegistry()))
                 // 막혔을 때 무엇을 돌려줄지 정합니다. 안 주면 둘 다 403이 됩니다.
                 .exceptionHandling(handling -> handling
                         .authenticationEntryPoint(authenticationEntryPoint)
@@ -79,11 +97,34 @@ public class SecurityConfig {
         return new HttpSessionSecurityContextRepository();
     }
 
-    // 로그인에 성공하면 세션 번호표를 새로 발급합니다.
-    // 로그인 전에 들고 있던 번호표(공격자가 미리 심어 둔 것일 수 있습니다)를 그대로 쓰지 않게 합니다.
+    // 로그인에 성공했을 때 세션에 대해 할 일 셋을 순서대로 묶습니다.
+    //   1. 동시 접속 수를 검사하고(초과하면 오래된 세션을 밀어낼 표시),
+    //   2. 세션 번호표를 새로 발급하고(세션 고정 방어),
+    //   3. 이 세션을 "이 사람의 세션"으로 명단에 올립니다.
+    // 순서가 중요합니다. 번호표를 바꾸기 전에 검사하고, 바꾼 뒤의 번호로 명단에 올려야 합니다.
     @Bean
     public SessionAuthenticationStrategy sessionAuthenticationStrategy() {
-        return new ChangeSessionIdAuthenticationStrategy();
+        ConcurrentSessionControlAuthenticationStrategy concurrentControl =
+                new ConcurrentSessionControlAuthenticationStrategy(sessionRegistry());
+        concurrentControl.setMaximumSessions(1);
+        concurrentControl.setExceptionIfMaximumExceeded(false);
+
+        return new CompositeSessionAuthenticationStrategy(List.of(
+                concurrentControl,
+                new ChangeSessionIdAuthenticationStrategy(),
+                new RegisterSessionAuthenticationStrategy(sessionRegistry())));
+    }
+
+    // 누구의 세션이 몇 개 살아 있는지 적어 두는 명단입니다. 위 전략과 필터가 같은 명단을 봅니다.
+    @Bean
+    public SessionRegistry sessionRegistry() {
+        return new SessionRegistryImpl();
+    }
+
+    // 세션이 사라지면 그 사실을 명단에 알려 줍니다. 없으면 밀려난 자리가 명단에 계속 남습니다.
+    @Bean
+    public HttpSessionEventPublisher httpSessionEventPublisher() {
+        return new HttpSessionEventPublisher();
     }
 
     // 어느 출처에서, 어떤 방법으로, 쿠키를 싣고 부르는 것을 허용할지 적습니다.
