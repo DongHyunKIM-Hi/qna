@@ -3,6 +3,7 @@ package com.example.qna.security;
 import com.example.qna.domain.Member;
 import java.util.Collection;
 import java.util.List;
+import java.util.Objects;
 import lombok.Getter;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -40,5 +41,21 @@ public class MemberUserDetails implements UserDetails {
     @Override
     public String getUsername() {
         return email;
+    }
+
+    // 동시 접속 명단은 "로그인한 사람"을 열쇠로 세션을 셉니다.
+    // 이 두 메서드가 없으면 로그인할 때마다 만들어지는 다른 객체를 다른 사람으로 세어,
+    // 한 계정 한 자리 제한이 전혀 걸리지 않습니다. 같은 회원 번호면 같은 사람입니다.
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) {
+            return true;
+        }
+        return o instanceof MemberUserDetails other && Objects.equals(memberId, other.memberId);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hashCode(memberId);
     }
 }
