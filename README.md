@@ -34,7 +34,7 @@ jdbc:postgresql://localhost:5432/qna  ·  postgres / postgres
 
 `ddl-auto: create`라서 켤 때마다 테이블이 새로 만들어지고 실습용 데이터가 다시 들어갑니다.
 
-요청 예시는 `requests.http`에 있습니다. IntelliJ에서 바로 보낼 수 있고, 같은 요청을 Postman으로 보내도 됩니다.
+요청 예시는 `requests.http`에 있습니다. 마지막 단계 기준이고, IntelliJ에서 위에서부터 차례로 보냅니다. 쓰기 요청에는 CSRF 토큰 헤더가 필요해서, 파일 맨 위의 안내대로 토큰 값을 한 번 붙여 넣습니다. 같은 요청을 Postman으로 보내도 됩니다.
 
 ## 단계별 태그
 
@@ -66,21 +66,21 @@ jdbc:postgresql://localhost:5432/qna  ·  postgres / postgres
 ```
 git clone https://github.com/DongHyunKIM-Hi/qna.git qna-class
 cd qna-class
-git fetch --tags
+git fetch --tags --force
 git switch -c my-L1-02 L1-02-self-report
 ```
 
-마지막 줄의 태그를 합류하고 싶은 단계의 태그로 바꿉니다. 브랜치 이름에 태그 번호를 붙이면 중간에 다시 합류해도 이름이 겹치지 않습니다.
+마지막 줄의 태그를 합류하고 싶은 단계의 태그로 바꿉니다. 브랜치 이름에 태그 번호를 붙이면 중간에 다시 합류해도 이름이 겹치지 않습니다. `--force`는 전에 받아 둔 같은 이름의 태그가 있으면 수업 저장소의 태그로 바꿔 줍니다.
 
 ## 실습 계정
 
-`L1-02-self-report`부터 들어 있는 데이터입니다. 헤더 `X-Member-Id`에 번호를 적습니다.
+`L1-02-self-report`부터 들어 있는 데이터입니다. `L3-03-session-auth` 전까지는 헤더 `X-Member-Id`에 번호를 적고, 그 뒤로는 이메일과 비밀번호로 로그인합니다. 비밀번호는 `L3-01-signup`부터 들어 있습니다.
 
-| 번호 | 이메일 | 닉네임 | 역할 | 쓴 글 |
-|---|---|---|---|---|
-| 1 | `member1@example.com` | 관리자 | ADMIN | – |
-| 2 | `member2@example.com` | 열공회원 | USER | 질문 1(공개), 질문 2(비밀) |
-| 3 | `member3@example.com` | 새싹회원 | USER | 질문 3(공개) |
+| 번호 | 이메일 | 비밀번호 | 닉네임 | 역할 | 쓴 글 |
+|---|---|---|---|---|---|
+| 1 | `member1@example.com` | `admin1234` | 관리자 | ADMIN | – |
+| 2 | `member2@example.com` | `pass1234` | 열공회원 | USER | 질문 1(공개), 질문 2(비밀) |
+| 3 | `member3@example.com` | `pass1234` | 새싹회원 | USER | 질문 3(공개) |
 
 ## 권한 규칙
 

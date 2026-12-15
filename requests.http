@@ -1,27 +1,63 @@
-### 질문 목록 - 비밀 질문은 제목이 가려집니다
+# 요청 예시 — 마지막 단계(L5-05-concurrent-session) 기준입니다. IntelliJ에서 위에서부터 차례로 보냅니다.
+# 응답으로 받은 쿠키(JSESSIONID, XSRF-TOKEN)는 IntelliJ가 저장해 두었다가 다음 요청에 실어 줍니다.
+#
+# 상태를 바꾸는 요청(POST·PATCH·DELETE)에는 쿠키와 따로 X-XSRF-TOKEN 헤더에 CSRF 토큰을 실어야 합니다.
+#   1. 맨 처음 요청을 보내면 응답 헤더에 Set-Cookie: XSRF-TOKEN=값 이 옵니다.
+#   2. 그 값을 바로 아래 @xsrf 줄의 오른쪽에 붙여 넣습니다. 아래 요청의 {{xsrf}} 가 이 값으로 바뀝니다.
+#   토큰 쿠키를 이미 받아 둔 상태면 응답에 다시 오지 않습니다. 값을 모르면 .idea/httpRequests/http-client.cookies 의
+#   XSRF-TOKEN 줄에서 찾습니다.
+#   Postman에서는 같은 값을 X-XSRF-TOKEN 헤더에 직접 적습니다.
+@xsrf = paste-XSRF-TOKEN-here
+
+### 처음 요청 - 응답 헤더의 XSRF-TOKEN 값을 위 @xsrf 에 붙여 넣습니다
 GET http://localhost:8080/api/questions
 
-### 질문 상세
+### 질문 목록 - 로그인하지 않아도 200. 비밀 질문은 제목이 가려집니다
+GET http://localhost:8080/api/questions
+
+### 질문 상세 - 200
 GET http://localhost:8080/api/questions/1
 
-### 비밀 질문 상세 - 헤더 없이 403
+### 비밀 질문 상세 - 로그인하지 않으면 401
 GET http://localhost:8080/api/questions/2
 
-### 비밀 질문 상세 - 남이면 403
-GET http://localhost:8080/api/questions/2
-X-Member-Id: 3
+### 질문 등록 - 토큰을 실어도 로그인하지 않으면 401
+POST http://localhost:8080/api/questions
+X-XSRF-TOKEN: {{xsrf}}
+Content-Type: application/json
+
+{
+  "title": "로그인 없이",
+  "content": "써 봅니다"
+}
+
+### 로그인 - 열공회원(질문 1·2의 작성자). 로그인·가입은 토큰 검사에서 빠져 있습니다
+POST http://localhost:8080/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "member2@example.com",
+  "password": "pass1234"
+}
 
 ### 비밀 질문 상세 - 작성자면 200
 GET http://localhost:8080/api/questions/2
-X-Member-Id: 2
 
-### 비밀 질문 상세 - 관리자면 200
-GET http://localhost:8080/api/questions/2
-X-Member-Id: 1
+### 최근 본 질문 - 로그인 전에 본 질문도 남아 있습니다
+GET http://localhost:8080/api/questions/recent
 
-### 질문 등록
+### 질문 등록 - 토큰 헤더가 없으면 403 (INVALID_CSRF_TOKEN)
 POST http://localhost:8080/api/questions
-X-Member-Id: 3
+Content-Type: application/json
+
+{
+  "title": "토큰 없이",
+  "content": "막혀야 합니다"
+}
+
+### 질문 등록 - 토큰 헤더를 실으면 201
+POST http://localhost:8080/api/questions
+X-XSRF-TOKEN: {{xsrf}}
 Content-Type: application/json
 
 {
@@ -30,43 +66,62 @@ Content-Type: application/json
   "secret": false
 }
 
-### 질문 등록 - 헤더가 없으면 400
-POST http://localhost:8080/api/questions
-Content-Type: application/json
-
-{
-  "title": "제목",
-  "content": "내용"
-}
-
-### 질문 수정 - 남의 글이면 403
-PATCH http://localhost:8080/api/questions/1
-X-Member-Id: 3
-Content-Type: application/json
-
-{
-  "title": "바꿔 봅니다"
-}
-
 ### 질문 수정 - 작성자면 200
 PATCH http://localhost:8080/api/questions/1
-X-Member-Id: 2
+X-XSRF-TOKEN: {{xsrf}}
 Content-Type: application/json
 
 {
   "title": "제목을 고쳤습니다"
 }
 
-### 질문 삭제 - 남의 글이면 403
-DELETE http://localhost:8080/api/questions/1
-X-Member-Id: 3
+### 질문 수정 - 남의 글이면 403 (FORBIDDEN)
+PATCH http://localhost:8080/api/questions/3
+X-XSRF-TOKEN: {{xsrf}}
+Content-Type: application/json
 
-### 질문 삭제 - 관리자면 204
-DELETE http://localhost:8080/api/questions/1
-X-Member-Id: 1
+{
+  "title": "바꿔 봅니다"
+}
 
-### 관리자 회원 목록 - 아직 아무나 호출할 수 있습니다
+### 관리자 회원 목록 - 일반 회원이면 403 (FORBIDDEN)
 GET http://localhost:8080/api/admin/members
+
+### 로그아웃 - 204
+POST http://localhost:8080/api/auth/logout
+X-XSRF-TOKEN: {{xsrf}}
+
+### 로그인 - 관리자
+POST http://localhost:8080/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "member1@example.com",
+  "password": "admin1234"
+}
+
+### 관리자 회원 목록 - 관리자면 200
+GET http://localhost:8080/api/admin/members
+
+### 질문 삭제 - 관리자는 남의 글도 지울 수 있어 204
+DELETE http://localhost:8080/api/questions/3
+X-XSRF-TOKEN: {{xsrf}}
+
+### 로그아웃 - 204
+POST http://localhost:8080/api/auth/logout
+X-XSRF-TOKEN: {{xsrf}}
+
+### CORS - 허용한 출처(localhost:5173)가 보낸 preflight는 200
+OPTIONS http://localhost:8080/api/questions
+Origin: http://localhost:5173
+Access-Control-Request-Method: POST
+Access-Control-Request-Headers: content-type, x-xsrf-token
+
+### CORS - 목록 밖 출처가 보낸 preflight는 403
+OPTIONS http://localhost:8080/api/questions
+Origin: http://evil.com
+Access-Control-Request-Method: POST
+Access-Control-Request-Headers: content-type, x-xsrf-token
 
 ### 쿠키 - 속성 없는 쿠키 발급
 GET http://localhost:8080/lab/cookies/simple
@@ -89,34 +144,9 @@ GET http://localhost:8080/lab/cookies/path
 ### 쿠키 - 지금 요청에 실려 온 쿠키를 돌려줍니다
 GET http://localhost:8080/lab/cookies
 
-### 세션 - 최근 본 질문 (상세를 열면 쌓입니다)
-GET http://localhost:8080/api/questions/recent
-
 ### 세션 - 지금 세션 상태
 GET http://localhost:8080/lab/session/info
 
-### 세션 - 무효화
+### 세션 - 무효화 (POST라 토큰 헤더가 필요합니다)
 POST http://localhost:8080/lab/session/invalidate
-
-### 필터 - 헤더 없이 쓰기 요청을 보내면 401 (전에는 400이었습니다)
-POST http://localhost:8080/api/questions
-Content-Type: application/json
-
-{
-  "title": "제목",
-  "content": "내용"
-}
-
-### 필터 - /lab 경로는 검사하지 않습니다
-POST http://localhost:8080/lab/session/invalidate
-
-### 인터셉터 - 관리자 API, 헤더 없으면 403
-GET http://localhost:8080/api/admin/members
-
-### 인터셉터 - 일반 회원이면 403
-GET http://localhost:8080/api/admin/members
-X-Member-Id: 3
-
-### 인터셉터 - 관리자면 200
-GET http://localhost:8080/api/admin/members
-X-Member-Id: 1
+X-XSRF-TOKEN: {{xsrf}}
