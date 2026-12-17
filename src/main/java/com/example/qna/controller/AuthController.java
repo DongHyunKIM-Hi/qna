@@ -3,12 +3,14 @@ package com.example.qna.controller;
 import com.example.qna.dto.ApiResponse;
 import com.example.qna.dto.LoginRequest;
 import com.example.qna.dto.MemberResponse;
+import com.example.qna.dto.RefreshRequest;
 import com.example.qna.dto.SignupRequest;
 import com.example.qna.dto.TokenResponse;
 import com.example.qna.exception.UnauthenticatedException;
 import com.example.qna.jwt.JwtProvider;
 import com.example.qna.security.MemberUserDetails;
 import com.example.qna.service.AuthService;
+import com.example.qna.service.RefreshTokenService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
@@ -35,6 +37,7 @@ public class AuthController {
     private final AuthService authService;
     private final AuthenticationManager authenticationManager;
     private final JwtProvider jwtProvider;
+    private final RefreshTokenService refreshTokenService;
 
     @PostMapping("/signup")
     @ResponseStatus(HttpStatus.CREATED)
@@ -59,8 +62,21 @@ public class AuthController {
         // 서버는 이 출입증을 어디에도 적어 두지 않습니다.
         MemberUserDetails principal = (MemberUserDetails) authentication.getPrincipal();
         String accessToken = jwtProvider.createAccessToken(principal.getMemberId(), principal.getRole());
-        log.info("[AuthController] 로그인 성공 memberId={} — 출입증 발급", principal.getMemberId());
-        return ApiResponse.ok(new TokenResponse(accessToken, jwtProvider.getAccessTokenSeconds()));
+        // 출입증과 함께 재발급권도 줍니다. 재발급권은 서버가 DB에 적어 둡니다.
+        String refreshToken = refreshTokenService.issue(principal.getMemberId());
+        log.info("[AuthController] 로그인 성공 memberId={} — 출입증·재발급권 발급", principal.getMemberId());
+        return ApiResponse.ok(new TokenResponse(accessToken, refreshToken, jwtProvider.getAccessTokenSeconds()));
+    }
+
+    // 재발급권을 내면 새 출입증을 줍니다. 출입증이 만료된 뒤에 부르므로 출입증은 보지 않습니다.
+    @PostMapping("/refresh")
+    public ApiResponse<TokenResponse> refresh(@Valid @RequestBody RefreshRequest request) {
+        Long memberId = refreshTokenService.findMemberId(request.getRefreshToken());
+        // 역할은 DB에서 다시 읽습니다. 그사이 역할이 바뀌었으면 새 출입증에는 바뀐 역할이 적힙니다.
+        MemberResponse member = authService.findMember(memberId);
+        String accessToken = jwtProvider.createAccessToken(memberId, member.getRole().name());
+        log.info("[AuthController] 출입증 재발급 memberId={}", memberId);
+        return ApiResponse.ok(new TokenResponse(accessToken, request.getRefreshToken(), jwtProvider.getAccessTokenSeconds()));
     }
 
     @PostMapping("/logout")
