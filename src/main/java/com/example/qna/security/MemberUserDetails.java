@@ -26,6 +26,14 @@ public class MemberUserDetails implements UserDetails {
         this.role = member.getRole().name();
     }
 
+    // 출입증(JWT)에 적힌 값으로 만듭니다. 출입증에는 이메일·비밀번호가 없으므로 비워 둡니다.
+    public MemberUserDetails(Long memberId, String role) {
+        this.memberId = memberId;
+        this.email = null;
+        this.password = null;
+        this.role = role;
+    }
+
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
         // 시큐리티는 역할 이름 앞에 ROLE_ 이 붙어 있기를 기대합니다.

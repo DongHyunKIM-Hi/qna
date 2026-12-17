@@ -1,5 +1,7 @@
 package com.example.qna.config;
 
+import com.example.qna.jwt.JwtAuthenticationFilter;
+import com.example.qna.jwt.JwtProvider;
 import com.example.qna.security.JsonAccessDeniedHandler;
 import com.example.qna.security.JsonAuthenticationEntryPoint;
 import com.example.qna.security.JsonSessionExpiredStrategy;
@@ -17,6 +19,7 @@ import org.springframework.security.core.session.SessionRegistryImpl;
 import org.springframework.security.crypto.factory.PasswordEncoderFactories;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.security.web.authentication.session.ChangeSessionIdAuthenticationStrategy;
 import org.springframework.security.web.authentication.session.CompositeSessionAuthenticationStrategy;
 import org.springframework.security.web.authentication.session.ConcurrentSessionControlAuthenticationStrategy;
@@ -37,6 +40,7 @@ public class SecurityConfig {
     private final JsonAuthenticationEntryPoint authenticationEntryPoint;
     private final JsonAccessDeniedHandler accessDeniedHandler;
     private final JsonSessionExpiredStrategy sessionExpiredStrategy;
+    private final JwtProvider jwtProvider;
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
@@ -75,7 +79,10 @@ public class SecurityConfig {
                 // 막혔을 때 무엇을 돌려줄지 정합니다. 안 주면 둘 다 403이 됩니다.
                 .exceptionHandling(handling -> handling
                         .authenticationEntryPoint(authenticationEntryPoint)
-                        .accessDeniedHandler(accessDeniedHandler));
+                        .accessDeniedHandler(accessDeniedHandler))
+                // 출입증을 확인하는 필터를 체인에 끼웁니다.
+                // 아이디·비밀번호로 로그인을 처리하는 필터(UsernamePasswordAuthenticationFilter)의 자리 바로 앞입니다.
+                .addFilterBefore(new JwtAuthenticationFilter(jwtProvider), UsernamePasswordAuthenticationFilter.class);
         return http.build();
     }
 
