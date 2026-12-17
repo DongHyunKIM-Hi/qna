@@ -1,16 +1,13 @@
-# 요청 예시 — 마지막 단계(L5-05-concurrent-session) 기준입니다. IntelliJ에서 위에서부터 차례로 보냅니다.
-# 응답으로 받은 쿠키(JSESSIONID, XSRF-TOKEN)는 IntelliJ가 저장해 두었다가 다음 요청에 실어 줍니다.
-#
-# 상태를 바꾸는 요청(POST·PATCH·DELETE)에는 쿠키와 따로 X-XSRF-TOKEN 헤더에 CSRF 토큰을 실어야 합니다.
-#   1. 맨 처음 요청을 보내면 응답 헤더에 Set-Cookie: XSRF-TOKEN=값 이 옵니다.
-#   2. 그 값을 바로 아래 @xsrf 줄의 오른쪽에 붙여 넣습니다. 아래 요청의 {{xsrf}} 가 이 값으로 바뀝니다.
-#   토큰 쿠키를 이미 받아 둔 상태면 응답에 다시 오지 않습니다. 값을 모르면 .idea/httpRequests/http-client.cookies 의
-#   XSRF-TOKEN 줄에서 찾습니다.
-#   Postman에서는 같은 값을 X-XSRF-TOKEN 헤더에 직접 적습니다.
-@xsrf = paste-XSRF-TOKEN-here
-
-### 처음 요청 - 응답 헤더의 XSRF-TOKEN 값을 위 @xsrf 에 붙여 넣습니다
-GET http://localhost:8080/api/questions
+# 요청 예시 — 마지막 단계(L6-06-rotation) 기준입니다. IntelliJ에서 위에서부터 차례로 보냅니다.
+# 신원은 쿠키가 아니라 Authorization 헤더의 출입증(액세스 토큰)으로 보냅니다.
+#   1. 로그인 응답 본문의 data.accessToken 값을 아래 @access 줄의 오른쪽에, data.refreshToken 값을 @refresh 줄에 붙여 넣습니다.
+#   2. 재발급하면 재발급권도 새것으로 바뀝니다. 재발급 응답의 두 값을 다시 붙여 넣습니다.
+#   3. 관리자로 로그인한 응답의 data.accessToken 값은 @admin 줄에 붙여 넣습니다.
+#   출입증은 30분 뒤 만료됩니다. 만료되면 재발급 요청을 보내거나 다시 로그인합니다.
+#   Postman에서는 Headers 탭에 Authorization 을 적고, 값으로 Bearer 와 한 칸 띄운 출입증을 적습니다.
+@access = paste-accessToken-here
+@refresh = paste-refreshToken-here
+@admin = paste-admin-accessToken-here
 
 ### 질문 목록 - 로그인하지 않아도 200. 비밀 질문은 제목이 가려집니다
 GET http://localhost:8080/api/questions
@@ -18,20 +15,10 @@ GET http://localhost:8080/api/questions
 ### 질문 상세 - 200
 GET http://localhost:8080/api/questions/1
 
-### 비밀 질문 상세 - 로그인하지 않으면 401
+### 비밀 질문 상세 - 출입증이 없으면 401
 GET http://localhost:8080/api/questions/2
 
-### 질문 등록 - 토큰을 실어도 로그인하지 않으면 401
-POST http://localhost:8080/api/questions
-X-XSRF-TOKEN: {{xsrf}}
-Content-Type: application/json
-
-{
-  "title": "로그인 없이",
-  "content": "써 봅니다"
-}
-
-### 로그인 - 열공회원(질문 1·2의 작성자). 로그인·가입은 토큰 검사에서 빠져 있습니다
+### 로그인 - 열공회원(질문 1·2의 작성자). 응답의 두 값을 위 @access·@refresh 에 붙여 넣습니다
 POST http://localhost:8080/api/auth/login
 Content-Type: application/json
 
@@ -40,24 +27,22 @@ Content-Type: application/json
   "password": "pass1234"
 }
 
-### 비밀 질문 상세 - 작성자면 200
+### 비밀 질문 상세 - 작성자의 출입증이면 200
 GET http://localhost:8080/api/questions/2
+Authorization: Bearer {{access}}
 
-### 최근 본 질문 - 로그인 전에 본 질문도 남아 있습니다
-GET http://localhost:8080/api/questions/recent
-
-### 질문 등록 - 토큰 헤더가 없으면 403 (INVALID_CSRF_TOKEN)
+### 질문 등록 - 출입증이 없으면 401
 POST http://localhost:8080/api/questions
 Content-Type: application/json
 
 {
-  "title": "토큰 없이",
+  "title": "출입증 없이",
   "content": "막혀야 합니다"
 }
 
-### 질문 등록 - 토큰 헤더를 실으면 201
+### 질문 등록 - 출입증을 실으면 201
 POST http://localhost:8080/api/questions
-X-XSRF-TOKEN: {{xsrf}}
+Authorization: Bearer {{access}}
 Content-Type: application/json
 
 {
@@ -68,7 +53,7 @@ Content-Type: application/json
 
 ### 질문 수정 - 작성자면 200
 PATCH http://localhost:8080/api/questions/1
-X-XSRF-TOKEN: {{xsrf}}
+Authorization: Bearer {{access}}
 Content-Type: application/json
 
 {
@@ -77,7 +62,7 @@ Content-Type: application/json
 
 ### 질문 수정 - 남의 글이면 403 (FORBIDDEN)
 PATCH http://localhost:8080/api/questions/3
-X-XSRF-TOKEN: {{xsrf}}
+Authorization: Bearer {{access}}
 Content-Type: application/json
 
 {
@@ -86,12 +71,37 @@ Content-Type: application/json
 
 ### 관리자 회원 목록 - 일반 회원이면 403 (FORBIDDEN)
 GET http://localhost:8080/api/admin/members
+Authorization: Bearer {{access}}
 
-### 로그아웃 - 204
+### 재발급 - 새 출입증과 새 재발급권이 옵니다. 두 값을 위 @access·@refresh 에 다시 붙여 넣습니다
+POST http://localhost:8080/api/auth/refresh
+Content-Type: application/json
+
+{
+  "refreshToken": "{{refresh}}"
+}
+
+### 로그아웃 - 재발급권을 폐기합니다. 204
 POST http://localhost:8080/api/auth/logout
-X-XSRF-TOKEN: {{xsrf}}
+Content-Type: application/json
 
-### 로그인 - 관리자
+{
+  "refreshToken": "{{refresh}}"
+}
+
+### 재발급 - 로그아웃으로 폐기한 재발급권이면 401
+POST http://localhost:8080/api/auth/refresh
+Content-Type: application/json
+
+{
+  "refreshToken": "{{refresh}}"
+}
+
+### 비밀 질문 상세 - 로그아웃해도 이미 받은 출입증은 만료될 때까지 200
+GET http://localhost:8080/api/questions/2
+Authorization: Bearer {{access}}
+
+### 로그인 - 관리자. 응답의 accessToken 값을 위 @admin 에 붙여 넣습니다
 POST http://localhost:8080/api/auth/login
 Content-Type: application/json
 
@@ -102,26 +112,26 @@ Content-Type: application/json
 
 ### 관리자 회원 목록 - 관리자면 200
 GET http://localhost:8080/api/admin/members
+Authorization: Bearer {{admin}}
 
 ### 질문 삭제 - 관리자는 남의 글도 지울 수 있어 204
 DELETE http://localhost:8080/api/questions/3
-X-XSRF-TOKEN: {{xsrf}}
+Authorization: Bearer {{admin}}
 
-### 로그아웃 - 204
-POST http://localhost:8080/api/auth/logout
-X-XSRF-TOKEN: {{xsrf}}
+### 최근 본 질문 - 신원과 상관없는 기능이라 세션 쿠키로 오갑니다
+GET http://localhost:8080/api/questions/recent
 
 ### CORS - 허용한 출처(localhost:5173)가 보낸 preflight는 200
 OPTIONS http://localhost:8080/api/questions
 Origin: http://localhost:5173
 Access-Control-Request-Method: POST
-Access-Control-Request-Headers: content-type, x-xsrf-token
+Access-Control-Request-Headers: content-type, authorization
 
 ### CORS - 목록 밖 출처가 보낸 preflight는 403
 OPTIONS http://localhost:8080/api/questions
 Origin: http://evil.com
 Access-Control-Request-Method: POST
-Access-Control-Request-Headers: content-type, x-xsrf-token
+Access-Control-Request-Headers: content-type, authorization
 
 ### 쿠키 - 속성 없는 쿠키 발급
 GET http://localhost:8080/lab/cookies/simple
@@ -147,6 +157,5 @@ GET http://localhost:8080/lab/cookies
 ### 세션 - 지금 세션 상태
 GET http://localhost:8080/lab/session/info
 
-### 세션 - 무효화 (POST라 토큰 헤더가 필요합니다)
+### 세션 - 무효화
 POST http://localhost:8080/lab/session/invalidate
-X-XSRF-TOKEN: {{xsrf}}

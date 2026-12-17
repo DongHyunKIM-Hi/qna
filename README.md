@@ -34,7 +34,9 @@ jdbc:postgresql://localhost:5432/qna  ·  postgres / postgres
 
 `ddl-auto: create`라서 켤 때마다 테이블이 새로 만들어지고 실습용 데이터가 다시 들어갑니다.
 
-요청 예시는 `requests.http`에 있습니다. 마지막 단계 기준이고, IntelliJ에서 위에서부터 차례로 보냅니다. 쓰기 요청에는 CSRF 토큰 헤더가 필요해서, 파일 맨 위의 안내대로 토큰 값을 한 번 붙여 넣습니다. 같은 요청을 Postman으로 보내도 됩니다.
+요청 예시는 `requests.http`에 있습니다. 마지막 단계 기준이고, IntelliJ에서 위에서부터 차례로 보냅니다. 로그인 응답으로 받은 출입증(액세스 토큰)과 재발급권(리프레시 토큰)을 파일 맨 위의 안내대로 붙여 넣습니다. 같은 요청을 Postman으로 보내도 됩니다.
+
+출입증에 도장을 찍는 비밀키는 `application.yml`의 기본값을 씁니다. 실제로 배포할 때는 환경 변수 `JWT_SECRET`으로 넣습니다.
 
 ## 단계별 태그
 
@@ -60,6 +62,12 @@ jdbc:postgresql://localhost:5432/qna  ·  postgres / postgres
 | `L5-03-cors` | `CorsConfigurationSource`로 허용 출처를 정함. preflight 200/403 |
 | `L5-04-session-fixation` | 로그인 때 `changeSessionId`로 세션 번호표를 새로 발급 |
 | `L5-05-concurrent-session` | 한 계정 한 자리. `equals`/`hashCode`와 동시 세션 제어 |
+| `L6-01-jwt-provider` | jjwt로 출입증(JWT)을 만들고 확인하는 `JwtProvider`. 비밀키·수명 설정과 테스트 |
+| `L6-02-token-login` | 로그인하면 세션 대신 출입증을 돌려줌 |
+| `L6-03-jwt-filter` | `Authorization: Bearer`의 출입증을 확인해 신원을 올리는 `JwtAuthenticationFilter` |
+| `L6-04-stateless` | `SessionCreationPolicy.STATELESS`. CSRF 보호와 동시 세션 제어 제거 |
+| `L6-05-refresh-token` | 재발급권을 DB에 해시로 저장하고 `/api/auth/refresh`로 새 출입증 발급 |
+| `L6-06-rotation` | 재발급권 회전, 재사용되면 그 회원의 재발급권 전부 폐기, 로그아웃은 재발급권 폐기 |
 
 ## 놓친 단계에서 합류하기
 
@@ -74,7 +82,7 @@ git switch -c my-L1-02 L1-02-self-report
 
 ## 실습 계정
 
-`L1-02-self-report`부터 들어 있는 데이터입니다. `L3-03-session-auth` 전까지는 헤더 `X-Member-Id`에 번호를 적고, 그 뒤로는 이메일과 비밀번호로 로그인합니다. 비밀번호는 `L3-01-signup`부터 들어 있습니다.
+`L1-02-self-report`부터 들어 있는 데이터입니다. `L3-03-session-auth` 전까지는 헤더 `X-Member-Id`에 번호를 적고, 그 뒤로는 이메일과 비밀번호로 로그인합니다. `L6-02-token-login`부터는 로그인 응답의 출입증을 `Authorization` 헤더에 실어 보냅니다. 비밀번호는 `L3-01-signup`부터 들어 있습니다.
 
 | 번호 | 이메일 | 비밀번호 | 닉네임 | 역할 | 쓴 글 |
 |---|---|---|---|---|---|

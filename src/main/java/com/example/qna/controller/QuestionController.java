@@ -24,7 +24,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
-// 회원 번호는 세션에서 옵니다. 요청에 적어 보낼 자리가 없습니다.
+// 회원 번호는 시큐리티가 확인한 신원에서 옵니다. 본문이나 주소에 적어 보낼 자리가 없습니다.
 // 컨트롤러는 세션도 헤더도 모르고, @LoginMemberId가 채워 준 번호만 받습니다.
 @RestController
 @RequestMapping("/api/questions")
