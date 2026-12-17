@@ -15,3 +15,13 @@ spring:
     # 실행되는 SQL을 콘솔에 보여 줍니다
     show-sql: true
     open-in-view: false
+
+# 출입증(JWT) 설정입니다.
+jwt:
+  # 도장을 찍는 비밀키입니다. 32바이트(영문 32글자)보다 짧으면 앱이 뜨지 않습니다.
+  # 실제 서비스에서는 이 값을 파일에 적지 않고 환경 변수 JWT_SECRET 으로 넣습니다.
+  secret: ${JWT_SECRET:qna-class-secret-key-for-teaching-only-0123456789}
+  # 누가 발급했는지 적어 두는 이름입니다.
+  issuer: qna
+  # 출입증을 몇 초 동안 쓸 수 있는지 정합니다. 1800초는 30분입니다.
+  access-token-seconds: 1800
