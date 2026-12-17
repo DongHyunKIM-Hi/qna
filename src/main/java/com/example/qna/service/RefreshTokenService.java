@@ -11,11 +11,13 @@ import java.time.LocalDateTime;
 import java.util.Base64;
 import java.util.HexFormat;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 // 재발급권을 만들고, 받은 재발급권이 누구의 것인지 확인합니다.
 // 재발급권은 출입증과 달리 JWT가 아닙니다. 뜻 없는 무작위 글자이고, 서버가 DB에 적어 두고 확인합니다.
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class RefreshTokenService {
@@ -35,15 +37,30 @@ public class RefreshTokenService {
         return raw;
     }
 
-    // 받은 재발급권이 누구의 것인지 찾습니다. 없거나 만료되었으면 401입니다.
-    @Transactional(readOnly = true)
-    public Long findMemberId(String raw) {
+    // 받은 재발급권을 폐기하고 새 재발급권을 만듭니다(회전). 누구의 것이었는지도 함께 돌려줍니다.
+    // 이미 폐기된 재발급권이 다시 오면 누군가 훔쳐 쓴 것으로 보고, 그 회원의 재발급권을 전부 폐기합니다.
+    // 전부 폐기한 뒤 예외를 던지므로, 예외가 나도 폐기한 것은 되돌리지 않게(롤백하지 않게) 합니다.
+    @Transactional(noRollbackFor = UnauthenticatedException.class)
+    public Rotation rotate(String raw) {
         RefreshToken token = refreshTokenRepository.findByTokenHash(hash(raw))
                 .orElseThrow(() -> new UnauthenticatedException("재발급권이 올바르지 않습니다"));
+        if (token.isRevoked()) {
+            int count = refreshTokenRepository.revokeAllByMemberId(token.getMemberId());
+            log.warn("[RefreshTokenService] 폐기된 재발급권이 다시 왔습니다 memberId={} — 남은 재발급권 {}개 폐기",
+                    token.getMemberId(), count);
+            throw new UnauthenticatedException("폐기된 재발급권입니다. 다시 로그인해 주세요");
+        }
         if (token.isExpired()) {
             throw new UnauthenticatedException("재발급권이 만료되었습니다");
         }
-        return token.getMemberId();
+        token.revoke();
+        return new Rotation(token.getMemberId(), issue(token.getMemberId()));
+    }
+
+    // 로그아웃할 때 받은 재발급권을 폐기합니다. 없는 재발급권이면 그냥 넘어갑니다.
+    @Transactional
+    public void revoke(String raw) {
+        refreshTokenRepository.findByTokenHash(hash(raw)).ifPresent(RefreshToken::revoke);
     }
 
     // 32바이트 무작위 값을 만들어, 요청 본문에 그대로 실을 수 있는 글자로 바꿉니다.
@@ -61,5 +78,9 @@ public class RefreshTokenService {
         } catch (NoSuchAlgorithmException e) {
             throw new IllegalStateException(e);
         }
+    }
+
+    // 회전한 결과입니다. 누구의 재발급권이었는지와 새 재발급권 원문을 담습니다.
+    public record Rotation(Long memberId, String refreshToken) {
     }
 }

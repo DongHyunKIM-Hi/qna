@@ -32,10 +32,18 @@ public class RefreshToken {
     @Column(nullable = false)
     private LocalDateTime expiresAt;
 
+    // 한 번 쓴 재발급권, 로그아웃한 재발급권에 표시합니다. 표시된 재발급권으로는 출입증을 받을 수 없습니다.
+    @Column(nullable = false)
+    private boolean revoked;
+
     public RefreshToken(Long memberId, String tokenHash, LocalDateTime expiresAt) {
         this.memberId = memberId;
         this.tokenHash = tokenHash;
         this.expiresAt = expiresAt;
+    }
+
+    public void revoke() {
+        this.revoked = true;
     }
 
     public boolean isExpired() {
