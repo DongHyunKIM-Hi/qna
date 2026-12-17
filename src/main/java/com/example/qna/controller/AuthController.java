@@ -4,11 +4,12 @@ import com.example.qna.dto.ApiResponse;
 import com.example.qna.dto.LoginRequest;
 import com.example.qna.dto.MemberResponse;
 import com.example.qna.dto.SignupRequest;
+import com.example.qna.dto.TokenResponse;
 import com.example.qna.exception.UnauthenticatedException;
+import com.example.qna.jwt.JwtProvider;
 import com.example.qna.security.MemberUserDetails;
 import com.example.qna.service.AuthService;
 import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -17,11 +18,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.AuthenticationException;
-import org.springframework.security.web.authentication.session.SessionAuthenticationStrategy;
-import org.springframework.security.web.context.SecurityContextRepository;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -36,8 +34,7 @@ public class AuthController {
 
     private final AuthService authService;
     private final AuthenticationManager authenticationManager;
-    private final SecurityContextRepository securityContextRepository;
-    private final SessionAuthenticationStrategy sessionAuthenticationStrategy;
+    private final JwtProvider jwtProvider;
 
     @PostMapping("/signup")
     @ResponseStatus(HttpStatus.CREATED)
@@ -46,9 +43,7 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public ApiResponse<MemberResponse> login(
-            @Valid @RequestBody LoginRequest request,
-            HttpServletRequest httpRequest, HttpServletResponse httpResponse) {
+    public ApiResponse<TokenResponse> login(@Valid @RequestBody LoginRequest request) {
 
         Authentication authentication;
         try {
@@ -60,20 +55,12 @@ public class AuthController {
             throw new UnauthenticatedException("이메일 또는 비밀번호가 맞지 않습니다");
         }
 
-        // 세션 번호표를 새로 발급합니다. 로그인 전에 쓰던 번호표는 여기서 버려집니다.
-        // 번호표만 바뀌고 세션에 담긴 것(최근 본 질문)은 그대로 남습니다.
-        sessionAuthenticationStrategy.onAuthentication(authentication, httpRequest, httpResponse);
-
-        // 확인한 결과를 이번 요청에 담고,
-        SecurityContext context = SecurityContextHolder.createEmptyContext();
-        context.setAuthentication(authentication);
-        SecurityContextHolder.setContext(context);
-        // 세션에도 저장합니다. 이 줄을 빼면 다음 요청에서 사라집니다.
-        securityContextRepository.saveContext(context, httpRequest, httpResponse);
-
+        // 세션에 신원을 저장하지 않습니다. 대신 신원을 적은 출입증을 만들어 돌려줍니다.
+        // 서버는 이 출입증을 어디에도 적어 두지 않습니다.
         MemberUserDetails principal = (MemberUserDetails) authentication.getPrincipal();
-        log.info("[AuthController] 로그인 성공 memberId={}", principal.getMemberId());
-        return ApiResponse.ok(authService.findMember(principal.getMemberId()));
+        String accessToken = jwtProvider.createAccessToken(principal.getMemberId(), principal.getRole());
+        log.info("[AuthController] 로그인 성공 memberId={} — 출입증 발급", principal.getMemberId());
+        return ApiResponse.ok(new TokenResponse(accessToken, jwtProvider.getAccessTokenSeconds()));
     }
 
     @PostMapping("/logout")
