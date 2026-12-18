@@ -10,8 +10,8 @@ import org.springframework.stereotype.Component;
 @Component
 public class MailSender {
 
-    // 부른 쪽은 이 메서드가 끝나기를 기다리지 않습니다. 메일은 다른 스레드가 보냅니다.
-    @Async
+    // 부른 쪽은 이 메서드가 끝나기를 기다리지 않습니다. 메일은 mailExecutor 의 스레드가 보냅니다.
+    @Async("mailExecutor")
     public void send(String to, String title) {
         log.info("[MailSender] 메일 보내기 시작 to={} title={}", to, title);
         try {
