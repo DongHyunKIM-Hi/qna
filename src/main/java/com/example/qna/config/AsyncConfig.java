@@ -6,15 +6,18 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.aop.interceptor.AsyncUncaughtExceptionHandler;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.resilience.annotation.EnableResilientMethods;
 import org.springframework.scheduling.annotation.AsyncConfigurer;
 import org.springframework.scheduling.annotation.EnableAsync;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 
 // @Async 를 켜는 스위치입니다. 이 애너테이션이 없으면 @Async 를 붙여도 아무 일도 일어나지 않습니다.
 // AsyncConfigurer 를 구현하면 @Async 가 쓰는 도구를 바꿀 수 있습니다. 여기서는 예외 처리기를 바꿉니다.
+// @EnableResilientMethods 는 @Retryable 을 켜는 스위치입니다. 이것도 없으면 @Retryable 이 아무 일도 하지 않습니다.
 @Slf4j
 @Configuration
 @EnableAsync
+@EnableResilientMethods
 public class AsyncConfig implements AsyncConfigurer {
 
     // 메일만 맡는 실행기입니다. @Async("mailExecutor") 로 이 이름을 가리킵니다.
