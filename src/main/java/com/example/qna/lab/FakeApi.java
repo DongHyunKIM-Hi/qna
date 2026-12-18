@@ -12,4 +12,11 @@ public final class FakeApi {
         Lab.log(what + " 응답");
         return what;
     }
+
+    // 정한 시간이 지난 뒤 실패합니다(다른 서버가 오류를 낸 경우).
+    public static String fail(String what, long millis) {
+        Lab.log(what + " 요청");
+        Lab.sleep(millis);
+        throw new IllegalStateException(what + " 서버 오류");
+    }
 }
