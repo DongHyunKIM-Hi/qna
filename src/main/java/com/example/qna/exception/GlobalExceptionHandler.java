@@ -39,6 +39,13 @@ public class GlobalExceptionHandler {
         return ApiResponse.error("DUPLICATE_EMAIL", e.getMessage());
     }
 
+    // 검사 서버가 글 내용을 통과시키지 않으면 400입니다.
+    @ExceptionHandler(BadContentException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public ApiResponse<Void> handleBadContent(BadContentException e) {
+        return ApiResponse.error("BAD_CONTENT", e.getMessage());
+    }
+
     // 요청 본문 검증(@Valid)에 실패하면 400입니다.
     @ExceptionHandler(MethodArgumentNotValidException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)

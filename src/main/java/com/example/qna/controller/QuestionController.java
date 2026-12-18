@@ -1,6 +1,7 @@
 package com.example.qna.controller;
 
 import com.example.qna.annotation.LoginMemberId;
+import com.example.qna.check.ContentChecker;
 import com.example.qna.dto.ApiResponse;
 import com.example.qna.dto.QuestionCreateRequest;
 import com.example.qna.dto.QuestionResponse;
@@ -32,6 +33,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class QuestionController {
 
     private final QuestionService questionService;
+    private final ContentChecker contentChecker;
 
     // 세션 보관함에서 이 칸 이름으로 최근 본 질문 목록을 찾습니다.
     private static final String RECENT_KEY = "recentQuestionIds";
@@ -86,6 +88,8 @@ public class QuestionController {
     public ApiResponse<QuestionResponse> createQuestion(
             @LoginMemberId Long memberId,
             @Valid @RequestBody QuestionCreateRequest request) {
+        // 저장하기 전에 바깥 검사 서버에 묻습니다. 통과하지 못하면 예외가 나서 저장하지 않습니다.
+        contentChecker.check(request.getTitle() + "\n" + request.getContent());
         return ApiResponse.ok(questionService.create(memberId, request));
     }
 

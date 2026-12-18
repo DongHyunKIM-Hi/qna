@@ -30,3 +30,7 @@ jwt:
 logging:
   pattern:
     correlation: "[%X{requestId:-}] "
+
+# 바깥 검사 서버의 주소입니다. 실습에서는 같은 앱 안의 /lab/check 가 그 서버 노릇을 합니다.
+check-api:
+  base-url: http://localhost:${server.port:8080}
