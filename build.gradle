@@ -32,6 +32,8 @@ dependencies {
 	implementation 'org.springframework.boot:spring-boot-starter-actuator'
 	// @Cacheable 같은 캐시 애너테이션을 쓰게 해 주는 스타터입니다. 따로 정하지 않으면 메모리의 Map 에 기억합니다.
 	implementation 'org.springframework.boot:spring-boot-starter-cache'
+	// 개수와 만료 시간을 정할 수 있는 메모리 캐시입니다. 이 라이브러리가 있으면 Boot 가 Map 대신 이것을 씁니다.
+	implementation 'com.github.ben-manes.caffeine:caffeine'
 	// JWT를 만들고 검사하는 라이브러리(jjwt)입니다. api 는 코드에서 쓰고, impl·jackson 은 실행할 때만 씁니다.
 	implementation 'io.jsonwebtoken:jjwt-api:0.13.0'
 	runtimeOnly 'io.jsonwebtoken:jjwt-impl:0.13.0'

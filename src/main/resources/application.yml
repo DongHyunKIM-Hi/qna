@@ -16,6 +16,14 @@ spring:
     show-sql: true
     open-in-view: false
 
+  cache:
+    # 이 앱이 쓰는 캐시 이름입니다. 여기 적은 이름의 캐시만 만들고, 이 캐시들이 액추에이터 지표에 잡힙니다.
+    cache-names: questions,question
+    caffeine:
+      # 캐시마다 500개까지 기억하고, 넣은 지 60초가 지나면 버립니다.
+      # recordStats 는 맞힌 횟수와 놓친 횟수를 셉니다. 액추에이터 지표가 이 숫자를 씁니다.
+      spec: maximumSize=500,expireAfterWrite=60s,recordStats
+
 # 출입증(JWT) 설정입니다.
 jwt:
   # 도장을 찍는 비밀키입니다. 32바이트(영문 32글자)보다 짧으면 앱이 뜨지 않습니다.
