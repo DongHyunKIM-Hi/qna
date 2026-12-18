@@ -20,6 +20,10 @@ public class MailSender {
             Thread.currentThread().interrupt();
             throw new IllegalStateException(e);
         }
+        // 실습용 규칙: 받는 주소가 nobody 로 시작하면, 메일 서버가 없는 주소라며 거절했다고 칩니다.
+        if (to.startsWith("nobody")) {
+            throw new IllegalArgumentException("없는 주소입니다: " + to);
+        }
         log.info("[MailSender] 메일 보내기 끝 to={}", to);
     }
 }
