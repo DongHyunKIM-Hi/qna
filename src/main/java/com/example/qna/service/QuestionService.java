@@ -13,7 +13,9 @@ import com.example.qna.repository.MemberRepository;
 import com.example.qna.repository.QuestionRepository;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
+import org.springframework.cache.annotation.Caching;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -24,7 +26,9 @@ public class QuestionService {
     private final QuestionRepository questionRepository;
     private final MemberRepository memberRepository;
 
+    // 질문이 새로 생기면 목록이 바뀌므로, 기억해 둔 목록을 지웁니다.
     @Transactional
+    @CacheEvict(value = "questions", allEntries = true)
     public QuestionResponse create(Long memberId, QuestionCreateRequest request) {
         Member author = findMember(memberId);
         Question question = new Question(
@@ -42,7 +46,10 @@ public class QuestionService {
                 .toList();
     }
 
+    // 상세는 질문 번호를 키로 "question" 캐시에 기억해 둡니다.
+    // 비밀 질문은 기억하지 않습니다. 캐시에서 꺼내 줄 때는 아래의 권한 검사를 건너뛰기 때문입니다.
     @Transactional(readOnly = true)
+    @Cacheable(value = "question", key = "#id", unless = "#result.secret")
     public QuestionResponse getQuestion(Long id, Long memberId) {
         Question question = findQuestion(id);
         // 비밀 질문은 작성자와 관리자만 볼 수 있습니다.
@@ -58,7 +65,12 @@ public class QuestionService {
         return new QuestionResponse(question);
     }
 
+    // 고치면 목록과 그 질문의 상세가 모두 바뀌므로, 두 캐시에서 지웁니다.
     @Transactional
+    @Caching(evict = {
+            @CacheEvict(value = "questions", allEntries = true),
+            @CacheEvict(value = "question", key = "#id")
+    })
     public QuestionResponse update(Long id, Long memberId, QuestionUpdateRequest request) {
         Question question = findQuestion(id);
         Member member = findMember(memberId);
@@ -70,7 +82,12 @@ public class QuestionService {
         return new QuestionResponse(question);
     }
 
+    // 지울 때도 목록과 그 질문의 상세를 두 캐시에서 지웁니다.
     @Transactional
+    @Caching(evict = {
+            @CacheEvict(value = "questions", allEntries = true),
+            @CacheEvict(value = "question", key = "#id")
+    })
     public void delete(Long id, Long memberId) {
         Question question = findQuestion(id);
         Member member = findMember(memberId);
