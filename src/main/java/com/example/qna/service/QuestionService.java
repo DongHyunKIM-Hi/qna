@@ -13,6 +13,7 @@ import com.example.qna.repository.MemberRepository;
 import com.example.qna.repository.QuestionRepository;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -32,7 +33,9 @@ public class QuestionService {
         return new QuestionResponse(question);
     }
 
+    // 목록을 "questions" 캐시에 기억해 둡니다. 두 번째부터는 메서드를 실행하지 않고 기억해 둔 목록을 돌려줍니다.
     @Transactional(readOnly = true)
+    @Cacheable("questions")
     public List<QuestionSummaryResponse> getQuestions() {
         return questionRepository.findAllByOrderByIdDesc().stream()
                 .map(QuestionSummaryResponse::new)

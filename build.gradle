@@ -30,6 +30,8 @@ dependencies {
 	runtimeOnly 'io.netty:netty-resolver-dns-native-macos::osx-x86_64'
 	// 앱의 상태와 지표를 HTTP 로 보여 주는 액추에이터입니다.
 	implementation 'org.springframework.boot:spring-boot-starter-actuator'
+	// @Cacheable 같은 캐시 애너테이션을 쓰게 해 주는 스타터입니다. 따로 정하지 않으면 메모리의 Map 에 기억합니다.
+	implementation 'org.springframework.boot:spring-boot-starter-cache'
 	// JWT를 만들고 검사하는 라이브러리(jjwt)입니다. api 는 코드에서 쓰고, impl·jackson 은 실행할 때만 씁니다.
 	implementation 'io.jsonwebtoken:jjwt-api:0.13.0'
 	runtimeOnly 'io.jsonwebtoken:jjwt-impl:0.13.0'
