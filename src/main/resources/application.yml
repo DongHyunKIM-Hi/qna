@@ -17,12 +17,21 @@ spring:
     open-in-view: false
 
   cache:
-    # 이 앱이 쓰는 캐시 이름입니다. 여기 적은 이름의 캐시만 만들고, 이 캐시들이 액추에이터 지표에 잡힙니다.
+    # 캐시를 서버 안의 메모리가 아니라 Redis 에 둡니다. 서버가 몇 대든 모두 같은 Redis 를 봅니다.
+    type: redis
+    # 이 앱이 쓰는 캐시 이름입니다. 앱을 켤 때 이 이름의 캐시를 미리 만들고, 이 캐시들이 액추에이터 지표에 잡힙니다.
     cache-names: questions,question
-    caffeine:
-      # 캐시마다 500개까지 기억하고, 넣은 지 60초가 지나면 버립니다.
-      # recordStats 는 맞힌 횟수와 놓친 횟수를 셉니다. 액추에이터 지표가 이 숫자를 씁니다.
-      spec: maximumSize=500,expireAfterWrite=60s,recordStats
+    redis:
+      # 넣은 지 60초가 지나면 Redis 가 버립니다.
+      time-to-live: 60s
+      # 맞힌 횟수와 놓친 횟수를 셉니다. 액추에이터 지표가 이 숫자를 씁니다.
+      enable-statistics: true
+
+  data:
+    redis:
+      # Redis 가 떠 있는 곳입니다. 실습에서는 내 컴퓨터의 Docker 에 띄운 Redis 입니다.
+      host: localhost
+      port: 6379
 
 # 출입증(JWT) 설정입니다.
 jwt:
