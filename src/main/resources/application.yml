@@ -25,3 +25,8 @@ jwt:
   issuer: qna
   # 출입증을 몇 초 동안 쓸 수 있는지 정합니다. 1800초는 30분입니다.
   access-token-seconds: 1800
+
+# 로그 줄마다 MDC 에 든 요청 번호를 대괄호로 붙입니다. 번호가 없는 스레드에서는 [] 로 찍힙니다.
+logging:
+  pattern:
+    correlation: "[%X{requestId:-}] "

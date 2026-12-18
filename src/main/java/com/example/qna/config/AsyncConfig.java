@@ -30,6 +30,8 @@ public class AsyncConfig implements AsyncConfigurer {
         executor.setThreadNamePrefix("mail-");
         // 그래도 넘치면 거절하지 않고, 맡긴 스레드가 직접 보냅니다. 느려지지만 메일을 잃지 않습니다.
         executor.setRejectedExecutionHandler(new ThreadPoolExecutor.CallerRunsPolicy());
+        // 일을 맡길 때마다 요청 스레드의 요청 번호와 신원을 메일 스레드로 옮깁니다.
+        executor.setTaskDecorator(new ContextCopyingTaskDecorator());
         return executor;
     }
 
