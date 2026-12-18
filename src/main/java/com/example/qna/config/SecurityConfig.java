@@ -50,6 +50,8 @@ public class SecurityConfig {
                         .requestMatchers("/lab/**").permitAll()
                         // 관리자 API는 역할까지 봅니다. 인터셉터가 하던 일입니다.
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
+                        // 앱의 속사정을 보여 주는 액추에이터도 관리자만 봅니다.
+                        .requestMatchers("/actuator/**").hasRole("ADMIN")
                         // 나머지는 로그인해야 합니다.
                         .anyRequest().authenticated())
                 // 시큐리티는 세션을 만들지도, 세션에서 신원을 찾지도 않습니다.
