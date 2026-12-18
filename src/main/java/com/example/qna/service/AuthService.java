@@ -4,11 +4,12 @@ import com.example.qna.domain.Member;
 import com.example.qna.domain.Role;
 import com.example.qna.dto.MemberResponse;
 import com.example.qna.dto.SignupRequest;
+import com.example.qna.event.MemberSignedUpEvent;
 import com.example.qna.exception.DuplicateEmailException;
 import com.example.qna.exception.UnauthenticatedException;
-import com.example.qna.mail.MailSender;
 import com.example.qna.repository.MemberRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -19,7 +20,7 @@ public class AuthService {
 
     private final MemberRepository memberRepository;
     private final PasswordEncoder passwordEncoder;
-    private final MailSender mailSender;
+    private final ApplicationEventPublisher eventPublisher;
 
     @Transactional
     public MemberResponse signup(SignupRequest request) {
@@ -31,8 +32,8 @@ public class AuthService {
                 request.getEmail(), request.getNickname(),
                 passwordEncoder.encode(request.getPassword()), Role.USER);
         memberRepository.save(member);
-        // 가입을 환영하는 메일을 보냅니다.
-        mailSender.send(member.getEmail(), member.getNickname() + "님, 가입을 환영합니다");
+        // 메일을 직접 보내지 않고, "가입했다"는 사실만 알립니다. 무엇을 할지는 듣는 쪽이 정합니다.
+        eventPublisher.publishEvent(new MemberSignedUpEvent(member.getId(), member.getEmail(), member.getNickname()));
         return new MemberResponse(member);
     }
 
