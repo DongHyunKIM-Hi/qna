@@ -1,6 +1,7 @@
 package com.example.qna.mail;
 
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
 
 // 메일을 보내는 척만 합니다. 진짜 메일 서버에 연결하지 않으므로 수업 중에 메일이 나가지 않습니다.
@@ -9,6 +10,8 @@ import org.springframework.stereotype.Component;
 @Component
 public class MailSender {
 
+    // 부른 쪽은 이 메서드가 끝나기를 기다리지 않습니다. 메일은 다른 스레드가 보냅니다.
+    @Async
     public void send(String to, String title) {
         log.info("[MailSender] 메일 보내기 시작 to={} title={}", to, title);
         try {
