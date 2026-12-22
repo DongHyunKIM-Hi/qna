@@ -39,6 +39,9 @@ spring:
       summary:
         # 요약 서버의 주소입니다. 실습에서는 같은 앱 안의 /lab/ai 가 그 서버 노릇을 합니다.
         base-url: http://localhost:${server.port:8080}
+        # 연결이 이루어질 때까지 1초, 답이 올 때까지 1초만 기다립니다. read-timeout 을 적지 않으면 답이 올 때까지 계속 기다립니다.
+        connect-timeout: 1s
+        read-timeout: 1s
 
 # 앞에 선 Nginx 가 알려 준 "손님은 HTTPS 로 왔다"(X-Forwarded-Proto)를 톰캣이 믿고 그대로 따릅니다.
 server:
