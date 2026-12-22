@@ -66,6 +66,19 @@ logging:
 check-api:
   base-url: http://localhost:${server.port:8080}
 
+# 요약 서버로 가는 길에 두는 차단기(서킷 브레이커) 설정입니다. summary 는 @CircuitBreaker 의 name 과 같습니다.
+resilience4j:
+  circuitbreaker:
+    instances:
+      summary:
+        # 최근 10번의 결과를 기억합니다. 3번 이상 모였을 때 절반 이상 실패했으면 차단기를 엽니다.
+        sliding-window-size: 10
+        minimum-number-of-calls: 3
+        failure-rate-threshold: 50
+        # 연 지 30초가 지나면 시험 삼아 두 번만 보내 보고, 통하면 닫고 아니면 다시 엽니다.
+        wait-duration-in-open-state: 30s
+        permitted-number-of-calls-in-half-open-state: 2
+
 # 액추에이터 엔드포인트 가운데 health(살아 있나)와 metrics(지표)만 엽니다.
 management:
   endpoints:
