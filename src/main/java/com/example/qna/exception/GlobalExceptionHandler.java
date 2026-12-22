@@ -7,6 +7,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.context.request.async.AsyncRequestNotUsableException;
 
 // 컨트롤러에서 올라온 예외를 상태 코드와 공통 응답 형식으로 바꿉니다.
 @Slf4j
@@ -55,6 +56,12 @@ public class GlobalExceptionHandler {
                 .findFirst()
                 .orElse("요청 값이 올바르지 않습니다");
         return ApiResponse.error("INVALID_INPUT", message);
+    }
+
+    // 손님이 먼저 떠난 연결입니다. 답을 받을 사람이 없으므로 서버의 잘못으로 치지 않고, 아무것도 쓰지 않습니다.
+    @ExceptionHandler(AsyncRequestNotUsableException.class)
+    public void handleClientGone(AsyncRequestNotUsableException e) {
+        log.info("손님이 먼저 떠난 연결입니다");
     }
 
     // 위에서 잡지 못한 모든 예외는 500입니다.

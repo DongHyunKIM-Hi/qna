@@ -2,10 +2,15 @@ package com.example.qna.live;
 
 import com.example.qna.dto.AnswerResponse;
 import java.io.IOException;
+import java.time.Duration;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.TimeUnit;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.event.ContextClosedEvent;
+import org.springframework.context.event.EventListener;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
@@ -14,13 +19,18 @@ import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 @Component
 public class AnswerStreams {
 
+    // 연결 하나를 30분까지 열어 둡니다. 적지 않으면 톰캣이 30초 만에 끝냅니다.
+    private static final long TIMEOUT = Duration.ofMinutes(30).toMillis();
+
     private final Map<Long, Set<SseEmitter>> rooms = new ConcurrentHashMap<>();
 
     // 연결 하나를 만들어 그 질문의 방에 넣습니다. 연결이 끝나면 방에서 뺍니다.
     public SseEmitter open(Long questionId) {
-        SseEmitter emitter = new SseEmitter();
+        SseEmitter emitter = new SseEmitter(TIMEOUT);
         Set<SseEmitter> room = rooms.computeIfAbsent(questionId, id -> ConcurrentHashMap.newKeySet());
         room.add(emitter);
+        // 30분이 되면 오류로 끝내지 않고 조용히 닫습니다. 브라우저가 알아서 다시 붙습니다.
+        emitter.onTimeout(emitter::complete);
         emitter.onCompletion(() -> {
             room.remove(emitter);
             log.info("[AnswerStreams] 질문 {} 연결이 끝났습니다. 남은 연결 {}개", questionId, room.size());
@@ -36,6 +46,19 @@ public class AnswerStreams {
         Set<SseEmitter> room = rooms.getOrDefault(questionId, Set.of());
         log.info("[AnswerStreams] 질문 {} 의 새 답변을 연결 {}개에 보냅니다", questionId, room.size());
         room.forEach(emitter -> send(emitter, answer));
+    }
+
+    // 15초마다 모든 연결에 빈 말을 겁니다. 조용한 연결을 중간의 Nginx 가 끊지 않게 하고, 떠난 손님을 찾아냅니다.
+    @Scheduled(fixedRate = 15, timeUnit = TimeUnit.SECONDS)
+    public void sendHeartbeat() {
+        rooms.values().forEach(room -> room.forEach(emitter ->
+                send(emitter, SseEmitter.event().comment("ping"))));
+    }
+
+    // 서버를 끄기 시작하면 열려 있는 연결을 먼저 닫습니다. 닫지 않으면 "처리 중인 요청"으로 보고 30초를 기다립니다.
+    @EventListener(ContextClosedEvent.class)
+    public void closeAll() {
+        rooms.values().forEach(room -> room.forEach(SseEmitter::complete));
     }
 
     // 답변 번호를 id 로 함께 보냅니다. 브라우저는 마지막으로 받은 id 를 기억해 둡니다.
