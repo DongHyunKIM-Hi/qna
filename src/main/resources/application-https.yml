@@ -1,0 +1,8 @@
+# HTTPS 로 켤 때만 더해지는 설정입니다. 앱을 켤 때 프로필 이름 https 를 주면 application.yml 다음에 읽습니다.
+server:
+  port: 8443
+  ssl:
+    # 인증서입니다. 손님에게 보여 주는 파일이라 공개되어도 됩니다.
+    certificate: file:certs/localhost.pem
+    # 인증서와 짝이 되는 개인 키입니다. 서버만 갖고 있어야 합니다.
+    certificate-private-key: file:certs/localhost-key.pem
