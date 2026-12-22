@@ -22,11 +22,21 @@
   <button id="draft-start">초안 받기</button>
   <button id="draft-stop">그만</button>
   <article id="draft"></article>
+  <h2>대화방</h2>
+  <button id="chat-enter">들어가기</button>
+  <ul id="chat"></ul>
+  <form id="chat-form">
+    <input name="text" placeholder="할 말">
+    <button>보내기</button>
+  </form>
   <h2>최근 본 질문</h2>
   <ul id="recent"></ul>
   <script src="/login.js"></script>
   <script src="/answers.js"></script>
   <script src="/draft.js"></script>
+  <!-- STOMP 라이브러리 @stomp/stompjs 7.5.0 (Apache-2.0) 을 받아 둔 파일입니다. -->
+  <script src="/stomp.umd.min.js"></script>
+  <script src="/chat.js"></script>
   <script src="/app.js"></script>
 </body>
 </html>
