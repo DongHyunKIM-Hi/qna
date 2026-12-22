@@ -33,6 +33,13 @@ spring:
       host: localhost
       port: 6379
 
+  http:
+    serviceclient:
+      # HttpClientConfig 의 group 이름과 같습니다. 이 묶음의 인터페이스가 부를 서버를 정합니다.
+      summary:
+        # 요약 서버의 주소입니다. 실습에서는 같은 앱 안의 /lab/ai 가 그 서버 노릇을 합니다.
+        base-url: http://localhost:${server.port:8080}
+
 # 앞에 선 Nginx 가 알려 준 "손님은 HTTPS 로 왔다"(X-Forwarded-Proto)를 톰캣이 믿고 그대로 따릅니다.
 server:
   forward-headers-strategy: native

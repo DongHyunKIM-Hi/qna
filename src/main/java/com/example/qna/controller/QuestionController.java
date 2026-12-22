@@ -7,7 +7,9 @@ import com.example.qna.dto.QuestionCreateRequest;
 import com.example.qna.dto.QuestionResponse;
 import com.example.qna.dto.QuestionSummaryResponse;
 import com.example.qna.dto.QuestionUpdateRequest;
+import com.example.qna.dto.SummaryResponse;
 import com.example.qna.service.QuestionService;
+import com.example.qna.service.SummaryService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
@@ -34,6 +36,7 @@ public class QuestionController {
 
     private final QuestionService questionService;
     private final ContentChecker contentChecker;
+    private final SummaryService summaryService;
 
     // 세션 보관함에서 이 칸 이름으로 최근 본 질문 목록을 찾습니다.
     private static final String RECENT_KEY = "recentQuestionIds";
@@ -62,6 +65,13 @@ public class QuestionController {
         QuestionResponse response = questionService.getQuestion(id, memberId);
         rememberRecent(request, id);
         return ApiResponse.ok(response);
+    }
+
+    // 요약은 그 질문의 상세를 볼 수 있는 사람에게만 보여 줍니다. 권한 검사는 getQuestion 이 합니다.
+    @GetMapping("/{id}/summary")
+    public ApiResponse<SummaryResponse> getSummary(@PathVariable Long id, @LoginMemberId Long memberId) {
+        QuestionResponse question = questionService.getQuestion(id, memberId);
+        return ApiResponse.ok(summaryService.summarize(question));
     }
 
     // 상세를 열 때마다 세션 보관함에 번호를 쌓습니다.
