@@ -10,7 +10,7 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
-// ddl-auto: create로 매번 비워지는 테이블에 실습용 데이터를 넣습니다.
+// 비어 있는 테이블에 실습용 데이터를 넣습니다.
 // 번호가 교안 예시와 같아야 하므로 넣는 순서를 바꾸지 않습니다.
 @Component
 @RequiredArgsConstructor
@@ -22,6 +22,10 @@ public class DataInitializer implements CommandLineRunner {
 
     @Override
     public void run(String... args) {
+        // 이미 데이터가 있으면 넣지 않습니다. 서버가 여러 대면 먼저 켜진 서버가 넣어 둔 것을 함께 씁니다.
+        if (memberRepository.count() > 0) {
+            return;
+        }
         // 회원 1 = 관리자, 회원 2·3 = 일반 회원
         // 비밀번호는 가입할 때와 같은 방식으로 바꿔서 넣습니다.
         memberRepository.save(new Member("member1@example.com", "관리자",
