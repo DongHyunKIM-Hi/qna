@@ -9,12 +9,11 @@ function addAnswer(answer) {
   document.getElementById('answers').append(item);
 }
 
-// 열어 둔 질문의 답변을 3초마다 다시 물어봅니다.
-let timer;
+// 열어 둔 질문의 연결을 하나 열어 두고, 서버가 보내 주는 답변을 받습니다.
+let source;
 function watchAnswers(questionId) {
-  clearInterval(timer);
+  source?.close();
   document.getElementById('answers').replaceChildren();
-  const ask = async () => (await call('/api/questions/' + questionId + '/answers')).forEach(addAnswer);
-  ask();
-  timer = setInterval(ask, 3000);
+  source = new EventSource('/api/questions/' + questionId + '/answers/stream');
+  source.addEventListener('answer', (event) => addAnswer(JSON.parse(event.data)));
 }

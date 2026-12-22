@@ -4,12 +4,14 @@ import com.example.qna.domain.Answer;
 import com.example.qna.domain.Member;
 import com.example.qna.dto.AnswerCreateRequest;
 import com.example.qna.dto.AnswerResponse;
+import com.example.qna.event.AnswerCreatedEvent;
 import com.example.qna.exception.NotFoundException;
 import com.example.qna.repository.AnswerRepository;
 import com.example.qna.repository.MemberRepository;
 import com.example.qna.repository.QuestionRepository;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -21,6 +23,7 @@ public class AnswerService {
     private final QuestionRepository questionRepository;
     private final MemberRepository memberRepository;
     private final QuestionService questionService;
+    private final ApplicationEventPublisher eventPublisher;
 
     @Transactional
     public AnswerResponse create(Long questionId, Long memberId, AnswerCreateRequest request) {
@@ -30,13 +33,24 @@ public class AnswerService {
                 .orElseThrow(() -> new NotFoundException("회원을 찾을 수 없습니다: " + memberId));
         Answer answer = answerRepository.save(new Answer(
                 request.content(), questionRepository.getReferenceById(questionId), author));
-        return AnswerResponse.from(answer);
+        AnswerResponse response = AnswerResponse.from(answer);
+        // 답변이 달렸다는 사실만 알립니다. 누구에게 어떻게 보낼지는 듣는 쪽이 정합니다.
+        eventPublisher.publishEvent(new AnswerCreatedEvent(questionId, response));
+        return response;
     }
 
     @Transactional(readOnly = true)
     public List<AnswerResponse> getAnswers(Long questionId, Long memberId) {
         questionService.getQuestion(questionId, memberId);
         return answerRepository.findAllByQuestionIdOrderById(questionId).stream()
+                .map(AnswerResponse::from)
+                .toList();
+    }
+
+    // 마지막으로 받은 답변(lastId) 뒤에 달린 답변만 돌려줍니다. 0 이면 전부입니다.
+    @Transactional(readOnly = true)
+    public List<AnswerResponse> getAnswersAfter(Long questionId, Long lastId) {
+        return answerRepository.findAllByQuestionIdAndIdGreaterThanOrderById(questionId, lastId).stream()
                 .map(AnswerResponse::from)
                 .toList();
     }

@@ -10,4 +10,8 @@ public interface AnswerRepository extends JpaRepository<Answer, Long> {
     // 한 질문의 답변을 달린 순서대로 읽습니다. 작성자도 한 번에 함께 읽어 옵니다.
     @EntityGraph(attributePaths = "author")
     List<Answer> findAllByQuestionIdOrderById(Long questionId);
+
+    // 그중에서 번호가 id 보다 큰 답변만 읽습니다. 마지막으로 받은 답변 뒤에 달린 것입니다.
+    @EntityGraph(attributePaths = "author")
+    List<Answer> findAllByQuestionIdAndIdGreaterThanOrderById(Long questionId, Long id);
 }

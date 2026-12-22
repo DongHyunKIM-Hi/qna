@@ -4,7 +4,9 @@ import com.example.qna.resolver.LoginMemberIdArgumentResolver;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.MediaType;
 import org.springframework.web.method.support.HandlerMethodArgumentResolver;
+import org.springframework.web.servlet.config.annotation.ContentNegotiationConfigurer;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 // 컨트롤러가 @LoginMemberId 로 회원 번호를 받을 수 있게 리졸버를 등록합니다.
@@ -19,5 +21,12 @@ public class WebConfig implements WebMvcConfigurer {
     @Override
     public void addArgumentResolvers(List<HandlerMethodArgumentResolver> resolvers) {
         resolvers.add(loginMemberIdArgumentResolver);
+    }
+
+    // 손님이 이벤트 스트림만 받겠다고 적어 보냈어도(Accept: text/event-stream), 실패는 JSON 으로 알려 줍니다.
+    // 그래서 Accept 헤더를 보지 않고, 무엇이든 받는 손님으로 칩니다.
+    @Override
+    public void configureContentNegotiation(ContentNegotiationConfigurer configurer) {
+        configurer.ignoreAcceptHeader(true).defaultContentType(MediaType.ALL);
     }
 }
