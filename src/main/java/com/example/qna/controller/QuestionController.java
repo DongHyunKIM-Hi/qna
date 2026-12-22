@@ -82,7 +82,8 @@ public class QuestionController {
         ids.remove(id);
         ids.add(0, id);
         if (ids.size() > RECENT_MAX) {
-            ids = ids.subList(0, RECENT_MAX);
+            // subList 는 원래 목록을 들여다보는 창일 뿐이라 Redis 에 저장할 수 없습니다. 새 목록에 옮겨 담습니다.
+            ids = new ArrayList<>(ids.subList(0, RECENT_MAX));
         }
         session.setAttribute(RECENT_KEY, ids);
     }
