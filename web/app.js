@@ -24,6 +24,7 @@ async function open(id) {
   try {
     const question = await call('/api/questions/' + id);
     detail.textContent = question.title + '\n\n' + question.content;
+    watchAnswers(id);
     draw('recent', await call('/api/questions/recent'));
   } catch (error) {
     detail.textContent = error.message;
