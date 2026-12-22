@@ -4,6 +4,7 @@ import com.example.qna.jwt.JwtAuthenticationFilter;
 import com.example.qna.jwt.JwtProvider;
 import com.example.qna.security.JsonAccessDeniedHandler;
 import com.example.qna.security.JsonAuthenticationEntryPoint;
+import jakarta.servlet.DispatcherType;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
@@ -42,6 +43,8 @@ public class SecurityConfig {
                 // 그래서 CSRF 토큰 검사를 끕니다.
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
+                        // 흘려보내던 답이 끝나면 톰캣이 같은 요청을 한 번 더 체인에 태웁니다(ASYNC). 신원은 처음에 확인했으므로 통과시킵니다.
+                        .dispatcherTypeMatchers(DispatcherType.ASYNC).permitAll()
                         // 로그인·가입은 아직 신원이 없는 상태에서 부르는 요청입니다.
                         .requestMatchers("/api/auth/**").permitAll()
                         // 조회는 로그인하지 않아도 됩니다.

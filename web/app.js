@@ -19,11 +19,15 @@ function draw(listId, questions) {
   }));
 }
 
+// 지금 열어 둔 질문의 번호입니다.
+let openedId = null;
+
 async function open(id) {
   const detail = document.getElementById('detail');
   try {
     const question = await call('/api/questions/' + id);
     detail.textContent = question.title + '\n\n' + question.content;
+    openedId = id;
     watchAnswers(id);
     draw('recent', await call('/api/questions/recent'));
   } catch (error) {

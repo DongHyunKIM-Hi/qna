@@ -35,6 +35,15 @@ public class AsyncConfig implements AsyncConfigurer {
         return executor;
     }
 
+    // 손님에게 흘려보내는 일만 맡는 실행기입니다. 조각 하나를 보낼 때마다 스레드를 잠깐 빌려 씁니다.
+    @Bean
+    public ThreadPoolTaskExecutor streamExecutor() {
+        ThreadPoolTaskExecutor executor = new ThreadPoolTaskExecutor();
+        executor.setCorePoolSize(8);
+        executor.setThreadNamePrefix("stream-");
+        return executor;
+    }
+
     // 반환 타입이 void 인 @Async 메서드에서 예외가 나면 스프링이 이 처리기를 부릅니다.
     // 부른 쪽은 이미 다음 일로 넘어갔으므로, 여기서 남기지 않으면 실패를 아무도 모릅니다.
     @Override

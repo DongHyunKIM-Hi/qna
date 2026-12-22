@@ -7,14 +7,26 @@
 </head>
 <body>
   <h1>Q&amp;A 게시판</h1>
+  <form id="login">
+    <input name="email" placeholder="이메일">
+    <input name="password" type="password" placeholder="비밀번호">
+    <button>로그인</button>
+    <span id="login-state"></span>
+  </form>
   <h2>질문 목록</h2>
   <ul id="questions"></ul>
   <article id="detail">질문을 누르면 내용이 나옵니다.</article>
   <h2>답변</h2>
   <ul id="answers"></ul>
+  <h2>AI 초안</h2>
+  <button id="draft-start">초안 받기</button>
+  <button id="draft-stop">그만</button>
+  <article id="draft"></article>
   <h2>최근 본 질문</h2>
   <ul id="recent"></ul>
+  <script src="/login.js"></script>
   <script src="/answers.js"></script>
+  <script src="/draft.js"></script>
   <script src="/app.js"></script>
 </body>
 </html>
