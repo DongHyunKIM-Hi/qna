@@ -1,5 +1,6 @@
 package com.example.qna.controller;
 
+import com.example.qna.annotation.LoginMemberId;
 import com.example.qna.dto.ApiResponse;
 import com.example.qna.dto.LoginRequest;
 import com.example.qna.dto.MemberResponse;
@@ -15,10 +16,12 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.AuthenticationException;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -75,6 +78,17 @@ public class AuthController {
         String accessToken = jwtProvider.createAccessToken(rotation.memberId(), member.getRole().name());
         log.info("[AuthController] 출입증 재발급 memberId={} — 재발급권도 새것으로", rotation.memberId());
         return ApiResponse.ok(new TokenResponse(accessToken, rotation.refreshToken(), jwtProvider.getAccessTokenSeconds()));
+    }
+
+    // 게이트웨이가 "이 출입증이 맞나요?" 하고 묻는 주소입니다. 맞으면 회원 번호를 헤더에 적어 204 로 답합니다.
+    @GetMapping("/verify")
+    public ResponseEntity<Void> verify(@LoginMemberId Long memberId) {
+        if (memberId == null) {
+            throw new UnauthenticatedException("로그인이 필요합니다");
+        }
+        return ResponseEntity.noContent()
+                .header("X-Member-Id", String.valueOf(memberId))
+                .build();
     }
 
     @PostMapping("/logout")

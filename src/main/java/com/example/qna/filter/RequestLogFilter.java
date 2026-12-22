@@ -19,8 +19,13 @@ public class RequestLogFilter extends OncePerRequestFilter {
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
             throws IOException, ServletException {
-        // 요청마다 번호를 하나 만들어 MDC 에 넣습니다. 이 요청을 처리하는 동안 찍는 로그에 이 번호가 붙습니다.
-        MDC.put("requestId", UUID.randomUUID().toString().substring(0, 8));
+        // 앞에 선 Nginx 가 요청 번호를 적어 보냈으면 그 번호를 씁니다. Nginx 의 기록과 앱의 로그를 같은 번호로 찾습니다.
+        String requestId = request.getHeader("X-Request-Id");
+        if (requestId == null) {
+            requestId = UUID.randomUUID().toString().substring(0, 8);
+        }
+        // 번호를 MDC 에 넣습니다. 이 요청을 처리하는 동안 찍는 로그에 이 번호가 붙습니다.
+        MDC.put("requestId", requestId);
         try {
             long start = System.currentTimeMillis();
             log.info("[RequestLogFilter] 요청 {} {}", request.getMethod(), request.getRequestURI());

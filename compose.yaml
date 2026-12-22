@@ -17,6 +17,7 @@ services:
     depends_on:
       - app1
       - app2
+      - notice
 
   # ports 가 없으므로 바깥에서 앱 서버로 바로 들어올 수 없습니다. Nginx 만 app1:8080 으로 부릅니다.
   app1:
@@ -44,3 +45,10 @@ services:
     extends: app1
     environment:
       APP_NAME: app2
+
+  # 공지 서비스입니다. 이미지를 따로 만들지 않고 자바 파일 하나를 바로 실행합니다.
+  notice:
+    image: eclipse-temurin:17-jdk
+    command: java /app/NoticeServer.java
+    volumes:
+      - ./notice-service:/app:ro
