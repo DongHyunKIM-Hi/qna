@@ -33,6 +33,10 @@ spring:
       host: localhost
       port: 6379
 
+# 앞에 선 Nginx 가 알려 준 "손님은 HTTPS 로 왔다"(X-Forwarded-Proto)를 톰캣이 믿고 그대로 따릅니다.
+server:
+  forward-headers-strategy: native
+
 # 출입증(JWT) 설정입니다.
 jwt:
   # 도장을 찍는 비밀키입니다. 32바이트(영문 32글자)보다 짧으면 앱이 뜨지 않습니다.
