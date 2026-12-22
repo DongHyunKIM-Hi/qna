@@ -11,6 +11,8 @@ services:
       # 내 컴퓨터의 설정 폴더와 인증서를 컨테이너 안에서 보이게 합니다. ro 는 읽기만 한다는 뜻입니다.
       - ./nginx:/etc/nginx/conf.d:ro
       - ./certs:/etc/nginx/certs:ro
+      # 화면 파일(HTML·CSS·JS)입니다. Nginx 가 앱을 거치지 않고 바로 줍니다.
+      - ./web:/usr/share/nginx/html:ro
     # 앱 서버의 이름(app1, app2)이 생긴 뒤에 켭니다.
     depends_on:
       - app1
