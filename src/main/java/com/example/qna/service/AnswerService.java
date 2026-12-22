@@ -10,6 +10,8 @@ import com.example.qna.repository.AnswerRepository;
 import com.example.qna.repository.MemberRepository;
 import com.example.qna.repository.QuestionRepository;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
@@ -45,6 +47,14 @@ public class AnswerService {
         return answerRepository.findAllByQuestionIdOrderById(questionId).stream()
                 .map(AnswerResponse::from)
                 .toList();
+    }
+
+    // 여러 질문의 답변을 한 번에 읽어 질문 번호별로 묶습니다.
+    @Transactional(readOnly = true)
+    public Map<Long, List<AnswerResponse>> getAnswersByQuestion(List<Long> questionIds) {
+        return answerRepository.findAllByQuestionIdInOrderById(questionIds).stream()
+                .collect(Collectors.groupingBy(answer -> answer.getQuestion().getId(),
+                        Collectors.mapping(AnswerResponse::from, Collectors.toList())));
     }
 
     // 마지막으로 받은 답변(lastId) 뒤에 달린 답변만 돌려줍니다. 0 이면 전부입니다.

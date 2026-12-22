@@ -46,6 +46,8 @@ dependencies {
 	implementation 'org.springframework.boot:spring-boot-starter-session-data-redis'
 	// 브라우저와 양쪽으로 주고받는 웹소켓을 쓰게 해 주는 스타터입니다.
 	implementation 'org.springframework.boot:spring-boot-starter-websocket'
+	// 필요한 것만 골라 달라고 요청하는 GraphQL 을 쓰게 해 주는 스타터입니다.
+	implementation 'org.springframework.boot:spring-boot-starter-graphql'
 	// JWT를 만들고 검사하는 라이브러리(jjwt)입니다. api 는 코드에서 쓰고, impl·jackson 은 실행할 때만 씁니다.
 	implementation 'io.jsonwebtoken:jjwt-api:0.13.0'
 	runtimeOnly 'io.jsonwebtoken:jjwt-impl:0.13.0'

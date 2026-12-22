@@ -1,0 +1,37 @@
+"조회할 수 있는 것들입니다."
+type Query {
+    "질문 목록입니다. 비밀 질문은 제목이 가려집니다."
+    questions: [QuestionSummary!]!
+    "질문 하나를 자세히 봅니다. 비밀 질문은 작성자와 관리자만 봅니다."
+    question(id: ID!): Question
+}
+
+"바꿀 수 있는 것들입니다."
+type Mutation {
+    "답변을 답니다. 로그인해야 합니다."
+    addAnswer(questionId: ID!, content: String!): Answer
+}
+
+type QuestionSummary {
+    id: ID!
+    title: String!
+    secret: Boolean!
+    authorNickname: String!
+    "비밀 질문이면 비어 있습니다."
+    answers: [Answer!]!
+}
+
+type Question {
+    id: ID!
+    title: String!
+    content: String!
+    secret: Boolean!
+    authorNickname: String!
+    answers: [Answer!]!
+}
+
+type Answer {
+    id: ID!
+    content: String!
+    authorNickname: String!
+}

@@ -51,6 +51,8 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/questions", "/api/questions/**").permitAll()
                         // 웹소켓으로 붙는 요청에는 출입증을 실을 수 없습니다. 붙은 뒤에 StompRoomGuard 가 확인합니다.
                         .requestMatchers("/ws").permitAll()
+                        // GraphQL 은 주소가 하나뿐이라 조회와 변경을 주소로 나눌 수 없습니다. 권한은 서비스와 QuestionGraphController 가 확인합니다.
+                        .requestMatchers("/graphql", "/graphiql").permitAll()
                         // 실험용 경로는 열어 둡니다.
                         .requestMatchers("/lab/**").permitAll()
                         // 관리자 API는 역할까지 봅니다. 인터셉터가 하던 일입니다.

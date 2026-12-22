@@ -16,6 +16,11 @@ spring:
     show-sql: true
     open-in-view: false
 
+  graphql:
+    graphiql:
+      # 브라우저에서 GraphQL 을 써 보는 화면(/graphiql)을 켭니다. 실제 서비스에서는 끕니다.
+      enabled: true
+
   cache:
     # 캐시를 서버 안의 메모리가 아니라 Redis 에 둡니다. 서버가 몇 대든 모두 같은 Redis 를 봅니다.
     type: redis
