@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class LabServerController {
 
     // 새 버전을 내보낼 때 이 글자를 바꿉니다. 손님이 받은 답만 보고 어느 버전인지 알 수 있습니다.
-    private static final String VERSION = "v1";
+    private static final String VERSION = "v2";
 
     private final String name;
 

@@ -26,6 +26,8 @@ services:
     extra_hosts:
       # 컨테이너 안에서 내 컴퓨터를 부를 때 쓰는 이름입니다.
       - "host.docker.internal:host-gateway"
+    # 끌 때 처리하던 요청을 마칠 시간을 40초까지 줍니다. 적지 않으면 10초 뒤에 강제로 끕니다.
+    stop_grace_period: 40s
     # 5초마다 "살아 있나요?" 하고 묻습니다. 세 번 이어서 답하지 못하면 unhealthy 로 표시합니다.
     healthcheck:
       test: ["CMD", "curl", "-fs", "http://localhost:8080/actuator/health"]
